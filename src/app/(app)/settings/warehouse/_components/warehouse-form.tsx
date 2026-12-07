@@ -4,6 +4,7 @@ import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { T, Var, useGT } from "gt-next";
 import type { Warehouse } from "@/db/warehouses";
 import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
 import { ConfirmSubmit } from "@/components/ui/confirm-submit";
 import { Input } from "@/components/ui/input";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
@@ -22,11 +23,11 @@ export function WarehouseForm({ warehouse }: { warehouse: Warehouse | null }) {
     { key: "location", label: gt("Location (optional)"), max: 200, error: gt("Use a location of at most 200 characters.") },
   ] as const;
   return <form action={action} aria-busy={pending} aria-describedby={`${id}-feedback`} className="space-y-5">
-    {state.status === "invalid" && <div ref={summary} tabIndex={-1} role="alert" aria-labelledby={`${id}-error-title`} className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm outline-offset-4">
+    {state.status === "invalid" && <Alert ref={summary} tabIndex={-1} role="alert" aria-labelledby={`${id}-error-title`}>
       <p id={`${id}-error-title`} className="font-medium"><T>Check the highlighted fields.</T></p>
       <ul className="mt-2 list-inside list-disc space-y-1">{fields.filter(({ key }) => invalid.includes(key)).map(({ key, error }) =>
         <li key={key}><a href={`#${id}-${key}`} className="underline underline-offset-2">{error}</a></li>)}</ul>
-    </div>}
+    </Alert>}
     <fieldset disabled={pending} className="grid min-w-0 gap-5 disabled:opacity-60">
       {warehouse && <input type="hidden" name="warehouseId" value={warehouse.id} />}
       {fields.map(({ key, label, max, error }) => <Field key={key} data-invalid={invalid.includes(key)}>
@@ -36,7 +37,7 @@ export function WarehouseForm({ warehouse }: { warehouse: Warehouse | null }) {
           aria-invalid={invalid.includes(key)} aria-describedby={invalid.includes(key) ? `${id}-${key}-error` : undefined} />
         {invalid.includes(key) && <FieldError id={`${id}-${key}-error`}>{error}</FieldError>}
       </Field>)}
-      <div className="flex flex-wrap gap-3 border-t border-border/70 pt-5">
+      <div className="flex flex-wrap gap-3 border-t border-border pt-4">
         <Button type="submit" name="operation" value={warehouse ? "update-warehouse" : "create-warehouse"}>
           {warehouse ? <T>Save changes</T> : <T>Set up warehouse</T>}
         </Button>

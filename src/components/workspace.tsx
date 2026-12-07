@@ -1,8 +1,16 @@
 import type { ComponentProps, ReactNode } from "react";
-import { Sprout } from "lucide-react";
+import { ArrowLeft, Sprout } from "lucide-react";
+import Link from "next/link";
 import { T } from "gt-next";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+
+export function BackLink({ href, children }: { href: string; children: ReactNode }) {
+  return <Button asChild variant="ghost" className="-ms-2 px-2">
+    <Link href={href}><ArrowLeft className="rtl:-scale-x-100" aria-hidden="true" />{children}</Link>
+  </Button>;
+}
 
 export function Brand({ compact = false }: { compact?: boolean }) {
   return <span className="flex items-center gap-3">

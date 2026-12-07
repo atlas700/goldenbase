@@ -3,8 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { T } from "gt-next";
-import { Button } from "@/components/ui/button";
-import { PageHeader, Panel } from "@/components/workspace";
+import { BackLink, PageHeader, Panel } from "@/components/workspace";
 import { getPaymentsWorkspace } from "@/db/supplier-payments";
 import { formatDecimal, parseNonNegativeDecimal } from "@/domain/decimal";
 import { localIdSchema } from "@/domain/validation";
@@ -23,11 +22,13 @@ export default async function RoundingPage({ searchParams }: Props = {}) {
   if (!data.supplier || !payable || !payable.paymentId) notFound();
   const allowance = formatDecimal(BigInt(99) - parseNonNegativeDecimal(payable.reductions, 2), 2);
   if (allowance === "0.00") notFound();
-  return <div className="space-y-7">
-    <PageHeader title={<T>Approve rounding reduction</T>} description={<T>Keep the original cash and receipt amount. Record the supplier’s agreement to reduce this specific receipt’s remaining debt.</T>}
-      action={<Button asChild variant="outline"><Link href={`/payments?supplierId=${data.supplier.id}&currency=${data.currency}`}><T>Back to supplier payments</T></Link></Button>} />
-    <Panel className="max-w-3xl space-y-6">
-      <div className="space-y-2 text-sm leading-6 [overflow-wrap:anywhere]">
+  return <div className="max-w-3xl space-y-6">
+    <div className="space-y-3">
+      <BackLink href={`/payments?supplierId=${data.supplier.id}&currency=${data.currency}`}><T>Back to supplier payments</T></BackLink>
+      <PageHeader title={<T>Approve rounding reduction</T>} description={<T>Keep the original cash and receipt amount. Record the supplier’s agreement to reduce this specific receipt’s remaining debt.</T>} />
+    </div>
+    <Panel className="space-y-4">
+      <div className="space-y-2 border-b border-border pb-4 text-sm leading-6 [overflow-wrap:anywhere]">
         <p><T>Supplier:</T> <bdi dir="auto">{data.supplier.name}</bdi></p>
         <p><T>Outstanding receipt debt:</T> <bdi dir="ltr" className="tabular-nums">{payable.outstanding} {data.currency}</bdi></p>
         <p><T>Remaining lifetime allowance:</T> <bdi dir="ltr" className="tabular-nums">{allowance} {data.currency}</bdi></p>

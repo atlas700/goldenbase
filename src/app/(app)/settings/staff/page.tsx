@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { T } from "gt-next";
 import { getGT } from "gt-next/server";
 import { businessRoles, type BusinessRole } from "@/auth/permissions";
 import { getStaffWorkspace } from "@/db/staff";
 import { StaffForm } from "./_components/staff-form";
-import { ArrowLeft } from "lucide-react";
-import { PageHeader, Panel } from "@/components/workspace";
+import { BackLink, PageHeader, Panel } from "@/components/workspace";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmSubmit } from "@/components/ui/confirm-submit";
 import { Input } from "@/components/ui/input";
@@ -25,11 +24,10 @@ export default async function StaffPage() {
   const { members, invitations, canManageOwners } = await getStaffWorkspace();
   const gt = await getGT();
   return (
-    <div className="space-y-8">
-      <div>
-        <Link href="/settings" className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-ink-muted hover:text-primary"><ArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden="true" /><T>Settings</T></Link>
-        <PageHeader title={<T>People & access</T>} />
-        <p className="mt-3 max-w-2xl leading-7 text-ink-muted"><T>Add staff to this business, then assign their business role. Joining alone gives no access to business data.</T></p>
+    <div className="space-y-6">
+      <div className="space-y-3">
+        <BackLink href="/settings"><T>Settings</T></BackLink>
+        <PageHeader title={<T>People & access</T>} description={<T>Add staff to this business, then assign their business role. Joining alone gives no access to business data.</T>} />
       </div>
       <Panel className="space-y-4" aria-labelledby="add-staff">
         <h2 id="add-staff" className="text-lg font-semibold"><T>Add an existing account</T></h2>
@@ -58,10 +56,10 @@ export default async function StaffPage() {
         <p className="text-sm leading-7 text-ink-muted"><T>Deactivation removes membership. Rejoining requires a new business-role assignment. Only owners can change ownership; keep at least one active owner.</T></p>
         <ul className="space-y-4">
           {members.map((member) => (
-            <li key={member.membershipId} className="space-y-3 rounded-xl bg-page/70 p-4">
+            <li key={member.membershipId} className="space-y-3 border-t border-border py-4">
               <p className="break-all font-semibold" dir="auto">{member.identifier}</p>
               <p className="break-all text-sm text-ink-muted" dir="ltr">{member.userId}</p>
-              <p>{member.role ? roleLabels[member.role] : <T>No business access</T>}</p>
+              <Badge>{member.role ? roleLabels[member.role] : <T>No business access</T>}</Badge>
               {(member.role !== "owner" || canManageOwners) && <StaffForm>
                 <input type="hidden" name="membershipId" value={member.membershipId} />
                 <Field className="flex-1 basis-52"><FieldLabel htmlFor={`role-${member.membershipId}`}><T>Business role</T></FieldLabel>
@@ -82,7 +80,7 @@ export default async function StaffPage() {
         <h2 id="pending-invitations" className="text-lg font-semibold"><T>Pending invitations</T></h2>
         {invitations.length === 0 && <p><T>No pending invitations.</T></p>}
         <ul className="space-y-4">{invitations.map((invitation) => (
-          <li key={invitation.id} className="space-y-3 rounded-xl bg-page/70 p-4">
+          <li key={invitation.id} className="space-y-3 border-t border-border py-4">
             <p className="break-all" dir="auto">{invitation.emailAddress}</p>
             <p><T>Expires: <time dateTime={invitation.expiresAt}>{invitation.expiresAt.slice(0, 10)} UTC</time></T></p>
             <StaffForm>

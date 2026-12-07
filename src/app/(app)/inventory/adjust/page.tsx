@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { T } from "gt-next";
 import { Button } from "@/components/ui/button";
-import { PageHeader, Panel } from "@/components/workspace";
+import { BackLink, PageHeader, Panel } from "@/components/workspace";
 import { getAdjustmentOptions } from "@/db/inventory-adjustments";
 import { AdjustmentForm } from "./_components/adjustment-form";
 
@@ -11,9 +11,11 @@ export const metadata: Metadata = { title: "Stock adjustment" };
 
 export default async function AdjustmentPage() {
   const options = await getAdjustmentOptions();
-  return <div className="space-y-7">
-    <PageHeader title={<T>Record stock adjustment</T>} description={<T>Record opening stock or correct a physical count. Every adjustment keeps its reason and owner approval.</T>}
-      action={<Button asChild variant="outline"><Link href="/inventory"><T>Back to inventory</T></Link></Button>} />
+  return <div className="max-w-3xl space-y-6">
+    <div className="space-y-3">
+      <BackLink href="/inventory"><T>Back to inventory</T></BackLink>
+      <PageHeader title={<T>Record stock adjustment</T>} description={<T>Record opening stock or correct a physical count. Every adjustment keeps its reason and owner approval.</T>} />
+    </div>
     <Panel className="max-w-3xl">
       {!options.products.length || !options.warehouse ? <div className="space-y-4">
         <p className="text-sm leading-6 text-ink-muted"><T>An active product and warehouse are required before recording an adjustment.</T></p>

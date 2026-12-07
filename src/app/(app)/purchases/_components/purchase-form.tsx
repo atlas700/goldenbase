@@ -5,6 +5,7 @@ import { T, Var, useGT } from "gt-next";
 import { Plus, Save } from "lucide-react";
 import type { getPurchase, getPurchasesWorkspace } from "@/db/purchases";
 import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -70,7 +71,7 @@ export function PurchaseForm({ workspace, requestId, purchase }: { workspace: Wo
     <input type="hidden" name="requestId" value={retryId} />
     {purchase && <><input type="hidden" name="action" value="edit" /><input type="hidden" name="id" value={purchase.id} /><input type="hidden" name="revision" value={purchase.revision} /></>}
     <input type="hidden" name="warehouseId" value={purchase?.warehouseId ?? workspace.warehouse?.id ?? ""} />
-    <div className="grid min-w-0 gap-5 sm:grid-cols-2">
+    <div className="grid min-w-0 gap-4 sm:grid-cols-2">
       {options("supplierId", gt("Supplier"), supplierId, workspace.suppliers.map((supplier) => supplier.id === purchase?.supplierId ? { ...supplier, name: purchase.supplierName } : supplier), setSupplierId, purchase?.supplierName)}
       {options("currency", gt("Purchase currency"), currency, [{ id: "AFN", name: "AFN" }, { id: "PKR", name: "PKR" }], setCurrency)}
     </div>
@@ -87,10 +88,10 @@ export function PurchaseForm({ workspace, requestId, purchase }: { workspace: Wo
       const priceMeasure = priceUnits.find((unit) => unit.id === line.priceUnitId);
       const quantityBag = (quantityMeasure?.kind ?? (original?.quantityUnitId === line.quantityUnitId ? original.quantityUnitKind : null)) === "bag";
       const priceBag = (priceMeasure?.kind ?? (original?.priceUnitId === line.priceUnitId ? original.priceUnitKind : null)) === "bag";
-      return <fieldset key={line.key} className="min-w-0 space-y-5 border-t border-border/70 pt-5">
+      return <fieldset key={line.key} className="min-w-0 space-y-5 border-t border-border pt-4">
         <legend className="pe-3 text-base font-semibold"><T>Purchase line <Var>{index + 1}</Var></T></legend>
         {purchase && <input type="hidden" name="savedItemId" value={line.savedItemId} />}
-        <div className="grid min-w-0 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {options(`${prefix}productId`, gt("Product"), line.productId, workspace.products.map((product) => product.id === original?.productId ? { ...product, name: original.productName } : product), (productId) => {
             const unitId = workspace.products.find((product) => product.id === productId)?.unitId ?? "";
             update(line.key, { productId, quantityUnitId: unitId, priceUnitId: unitId, quantityBagWeightKg: "", priceBagWeightKg: "" });
@@ -109,20 +110,20 @@ export function PurchaseForm({ workspace, requestId, purchase }: { workspace: Wo
         {lines.length > 1 && <Button type="button" variant="ghost" onClick={() => { setStructureChanged(true); setLines((current) => current.filter((item) => item.key !== line.key)); addButton.current?.focus(); }}><T>Remove line <Var>{index + 1}</Var></T></Button>}
       </fieldset>;
     })}</div>
-    <div className="flex flex-wrap gap-3 border-t border-border/70 pt-5">
+    <div className="flex flex-wrap gap-3 border-t border-border pt-4">
       <Button type="button" ref={addButton} variant="outline" disabled={lines.length >= 100} onClick={() => { const key = nextKey.current++; setStructureChanged(true); setLines((current) => [...current, blankLine(key)]); }}><Plus aria-hidden="true" /><T>Add purchase line</T></Button>
       <Button type="submit"><Save aria-hidden="true" />{purchase ? <T>Save changes</T> : <T>Save purchase draft</T>}</Button>
     </div>
     <FieldDescription><T>Choose the measure used for the quantity and the measure used for the price. They can differ. Each line is rounded to two decimals before the purchase total is calculated.</T></FieldDescription>
   </fieldset>;
   return <form ref={form} action={action} onSubmit={() => setStructureChanged(false)} aria-busy={pending} className="space-y-6">
-    {state.status === "invalid" && !structureChanged && <div ref={summary} tabIndex={-1} role="alert" aria-labelledby={`${id}-error-title`} className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm outline-offset-4">
+    {state.status === "invalid" && !structureChanged && <Alert ref={summary} tabIndex={-1} role="alert" aria-labelledby={`${id}-error-title`}>
       <p id={`${id}-error-title`} className="font-medium"><T>Check the highlighted fields.</T></p>
       <ul className="mt-2 list-inside list-disc space-y-1">{errors.map(({ key, message }) => <li key={key}><a className="underline underline-offset-2" href={`#${fieldId(key)}`}>{message}</a></li>)}</ul>
       {invalid.includes("items") && <p className="mt-2"><T>Use 1–100 lines and amounts with at most 18 integer digits. Check the quantities, prices, and total.</T></p>}
       {invalid.includes("warehouseId") && <a className="mt-2 inline-block underline" href={`#${fieldId("warehouseId")}`}><T>Check the warehouse.</T></a>}
       {invalid.includes("requestId") && <p className="mt-2"><T>Reload this page to start a new purchase draft.</T></p>}
-    </div>}
+    </Alert>}
     {fields}
     {pending && <p role="status" className="text-sm text-ink-muted"><T>Saving purchase draft…</T></p>}
     {state.status === "conflict" && <p role="alert" className="text-sm leading-6 text-destructive">{purchase ? <T>This purchase changed or this request already saved different details. Keep a copy of your changes, then return to the purchase and reload.</T> : <T>This submission already saved different purchase details. Open the purchase register to check it, then start a new draft if needed.</T>}</p>}

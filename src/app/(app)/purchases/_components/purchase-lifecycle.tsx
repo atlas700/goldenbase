@@ -4,6 +4,7 @@ import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { T, Var, useGT } from "gt-next";
 import type { getPurchase } from "@/db/purchases";
 import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { changePurchase } from "../actions";
@@ -32,7 +33,7 @@ export function PurchaseLifecycle({ purchase, requestId }: { purchase: Purchase;
     </fieldset></form>}
     {cancel && <form action={action} onSubmit={(event) => {
       if (!window.confirm(gt("Cancel this purchase? It will remain in history and cannot be reopened."))) event.preventDefault();
-    }}><fieldset disabled={pending} className="min-w-0 space-y-4 border-t border-border/70 pt-5 disabled:opacity-60">
+    }}><fieldset disabled={pending} className="min-w-0 space-y-4 border-t border-border pt-4 disabled:opacity-60">
         {identity}<input type="hidden" name="action" value="cancel" />
         <Field data-invalid={reasonInvalid}><FieldLabel htmlFor={`${id}-reason`}><T>Cancellation reason</T></FieldLabel>
           <Input id={`${id}-reason`} name="reason" value={reason} onChange={(event) => setReason(event.target.value)} required maxLength={500}
@@ -43,12 +44,12 @@ export function PurchaseLifecycle({ purchase, requestId }: { purchase: Purchase;
         <Button type="submit" variant="destructive"><T>Cancel purchase</T></Button>
     </fieldset></form>}
     {pending && <p role="status" className="text-sm text-ink-muted"><T>Updating purchase…</T></p>}
-    {(state.status === "invalid" || state.status === "conflict" || state.status === "error") && <div ref={feedback} tabIndex={-1} role="alert" className="space-y-2 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm leading-6 outline-offset-4">
+    {(state.status === "invalid" || state.status === "conflict" || state.status === "error") && <Alert ref={feedback} tabIndex={-1} role="alert" className="space-y-2">
       {state.status === "invalid" && (reasonInvalid ? <a className="underline underline-offset-2" href={`#${id}-reason`}><T>Enter a cancellation reason using 1–500 characters.</T></a>
         : <p><T>The purchase could not be updated. Check that its supplier, warehouse, products, and measures are active, then reload.</T></p>)}
       {state.status === "conflict" && <p><T>This purchase changed or the action is no longer allowed. Reload to review its current agreement and status.</T></p>}
       {state.status === "error" && <p><T>The change could not be confirmed. Retry the same action with unchanged details, or reload to check the purchase. Reference: <Var>{state.correlationId}</Var></T></p>}
       <a className="inline-flex min-h-11 items-center text-primary underline underline-offset-2" href={`/purchases/${purchase.id}`}><T>Reload purchase</T></a>
-    </div>}
+    </Alert>}
   </div>;
 }

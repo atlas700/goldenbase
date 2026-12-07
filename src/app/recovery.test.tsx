@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("gt-next", () => ({ T: ({ children }: { children: ReactNode }) => children }));
 import { ErrorState } from "@/components/feedback";
+import { Button } from "@/components/ui/button";
 import RootError from "./error";
 import NotFound from "./not-found";
 import ProductsError from "./(app)/products/error";
@@ -15,7 +16,7 @@ describe("safe route recovery", () => {
   it("connects Try again to the server-data retry callback", () => {
     const retry = vi.fn();
     const view = ErrorState({ children: "Unavailable", retry });
-    view.props.children[3].props.onClick();
+    view.props.children.find((child: { type: unknown }) => child.type === Button).props.onClick();
     expect(retry).toHaveBeenCalledOnce();
   });
   it.each([ProductsError, CatalogError, StaffError])("forwards retry through workspace error views", (Page) => {

@@ -20,7 +20,7 @@
   --input: #918675;
   --highlight: #71502a;
   --radius: 0.375rem;
-  --font-interface: var(--font-geist-sans), system-ui, sans-serif;
+  --font-interface: var(--font-geist-sans, system-ui), sans-serif;
 }
 
 :root[dir="rtl"] {

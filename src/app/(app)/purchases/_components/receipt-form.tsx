@@ -5,6 +5,7 @@ import { T, Var, useGT } from "gt-next";
 import type { getPurchase } from "@/db/purchases";
 import type { getReceiptUnits } from "@/db/receipts";
 import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -45,7 +46,7 @@ export function ReceiptForm({ purchase, units, requestId }: { purchase: Purchase
     if (!window.confirm(gt("Accept this delivery? Stock and supplier debt will be recorded together."))) event.preventDefault();
   }} aria-busy={pending} className="space-y-7">
     <input type="hidden" name="purchaseId" value={purchase.id} /><input type="hidden" name="revision" value={purchase.revision} /><input type="hidden" name="requestId" value={retryId} />
-    {state.status !== "idle" && state.status !== "success" && <div ref={feedback} tabIndex={-1} role="alert" className="space-y-2 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm leading-6 outline-offset-4">
+    {state.status !== "idle" && state.status !== "success" && <Alert ref={feedback} tabIndex={-1} role="alert" className="space-y-2">
       {state.status === "invalid" && <>
         <p><T>Check the delivery quantities and active references. Excess quantities or a final short delivery require explicit owner approval and a reason.</T></p>
         {rows.map((row, index) => ["quantity", "quantityUnitId", "bagWeightKg"].filter((field) => fieldError(index, field)).map((field) => <a key={`${row.purchaseItemId}-${field}`} className="block underline underline-offset-2" href={`#${id}-${index}-${field}`}><bdi dir="auto">{purchase.items[index].productName}</bdi>: <T>Check this delivery field.</T></a>))}
@@ -54,7 +55,7 @@ export function ReceiptForm({ purchase, units, requestId }: { purchase: Purchase
       {state.status === "conflict" && <p><T>This purchase changed or no longer accepts receipts. Reload to review accepted deliveries before submitting again.</T></p>}
       {state.status === "error" && <p><T>Acceptance could not be confirmed. Retry with the same details or reload to check accepted deliveries. Reference: <Var>{state.correlationId}</Var></T></p>}
       <a href={`/purchases/${purchase.id}`} className="inline-flex min-h-11 items-center text-primary underline underline-offset-2"><T>Reload purchase</T></a>
-    </div>}
+    </Alert>}
     <p className="text-sm leading-6 text-ink-muted"><T>Enter only goods accepted now. Leave other lines blank. Saved purchase prices determine supplier debt; measure changes never reprice the agreement.</T></p>
     <fieldset disabled={pending} className="min-w-0 space-y-7 disabled:opacity-60">
       <legend className="sr-only"><T>Accepted goods</T></legend>

@@ -1,20 +1,18 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { T } from "gt-next";
-import { ArrowLeft } from "lucide-react";
 import { getWarehouseWorkspace } from "@/db/warehouses";
-import { PageHeader, Panel, StatusBadge } from "@/components/workspace";
+import { BackLink, PageHeader, Panel, StatusBadge } from "@/components/workspace";
 import { WarehouseForm } from "./_components/warehouse-form";
 
 export const metadata: Metadata = { title: "Warehouse" };
 
 export default async function WarehousePage() {
   const { organizationId, warehouse, canManage } = await getWarehouseWorkspace();
-  return <div className="max-w-3xl space-y-8">
+  return <div className="max-w-3xl space-y-6">
     <div className="space-y-3">
-      <Link href="/settings" className="inline-flex min-h-11 items-center gap-2 text-sm text-ink-muted hover:text-primary"><ArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden="true" /><T>Settings</T></Link>
+      <BackLink href="/settings"><T>Settings</T></BackLink>
       <PageHeader title={<T>Warehouse</T>} description={<T>The stock location for your purchases and receipts. Each business uses one warehouse.</T>} />
-      {!canManage && <p className="rounded-xl bg-muted/60 px-4 py-3 text-sm text-ink-muted"><T>Only owners and admins can change warehouse settings.</T></p>}
+      {!canManage && <p className="border-s-2 border-border ps-3 text-sm text-ink-muted"><T>Only owners and admins can change warehouse settings.</T></p>}
     </div>
     <Panel className="space-y-6">
       {warehouse ? <div className="space-y-3 border-b border-border/70 pb-6">

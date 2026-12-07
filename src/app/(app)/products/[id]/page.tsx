@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { T } from "gt-next";
 import { getCatalogWorkspace, getProduct } from "@/db/catalog";
 import { ProductForm } from "../_components/product-form";
-import { ArrowLeft } from "lucide-react";
-import { PageHeader, Panel, StatusBadge } from "@/components/workspace";
-import { Button } from "@/components/ui/button";
+import { BackLink, PageHeader, Panel, StatusBadge } from "@/components/workspace";
 
 export const metadata: Metadata = { title: "Product details" };
 
@@ -14,9 +11,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   const [workspace, product] = await Promise.all([getCatalogWorkspace(), getProduct(id)]);
   return <div className="max-w-3xl space-y-6">
     <div className="space-y-3">
-      <Button asChild variant="ghost" className="-ms-2 px-2">
-        <Link href="/products"><ArrowLeft className="rtl:-scale-x-100" aria-hidden="true" /><T>Products</T></Link>
-      </Button>
+      <BackLink href="/products"><T>Products</T></BackLink>
       <PageHeader title={<bdi className="wrap-anywhere" dir="auto">{product.name}</bdi>} action={<StatusBadge active={product.isActive} />} />
     </div>
     <Panel className="p-0 sm:p-0">

@@ -49,5 +49,5 @@ navigation, and writes. Pashto mode uses the existing English fallback for
 untranslated labels. Authenticated Clerk and database workflows were outside
 this verification run.
 
-The next review slice is the purchase register, purchase detail and draft forms,
-and receiving screens. Inventory and supplier payments follow separately.
+The rest of the redesign is included in the same pull request. See the
+[rollout handoff](workspace-design-rollout.md) for the final scope and checks.

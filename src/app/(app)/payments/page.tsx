@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { T } from "gt-next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { ExactNumber } from "@/components/exact-number";
 import { PageHeader, Panel } from "@/components/workspace";
 import { getPaymentsWorkspace } from "@/db/supplier-payments";
 import { PaymentFilter } from "./_components/payment-filter";
@@ -19,28 +20,30 @@ export default async function PaymentsPage({ searchParams }: Props = {}) {
   if (data.supplier) query.set("supplierId", data.supplier.id);
   const scope = query.toString();
   const eligible = data.payables.filter((payable) => payable.paymentId && payable.reductions !== "0.99");
-  return <div className="space-y-7">
+  return <div className="space-y-6">
     <PageHeader title={<T>Supplier payments</T>} description={<T>Record cash paid to suppliers and trace its allocation to accepted receipts.</T>}
       action={data.canRecord && data.supplier && data.outstanding !== "0.00" ? <Button asChild><Link href={`/payments/new?${scope}`}><T>Record supplier payment</T></Link></Button> : undefined} />
     <Panel className="space-y-5">
       {data.suppliers.length ? <PaymentFilter key={`${data.organizationId}:${data.supplier?.id}:${data.currency}`} suppliers={data.suppliers} supplierId={data.supplier?.id} currency={data.currency} />
         : <p className="text-sm leading-6 text-ink-muted"><T>Add a supplier and accept a purchase receipt before recording a payment.</T> <Link href="/suppliers" className="inline-flex min-h-11 items-center text-primary underline"><T>Open suppliers</T></Link></p>}
-      {data.supplier ? <div className="space-y-2 border-t border-border/70 pt-5">
-        <Link href={`/suppliers/${data.supplier.id}/statement?currency=${data.currency}`} className="inline-flex min-h-11 items-center text-sm text-primary underline"><T>Balances and statement</T></Link>
-        <p className="text-sm text-ink-muted"><T>Outstanding receipt debt</T> — <bdi dir="auto">{data.supplier.name}</bdi></p>
-        <p className="text-2xl font-semibold tabular-nums [overflow-wrap:anywhere]"><bdi dir="ltr">{data.outstanding} {data.currency}</bdi></p>
+      {data.supplier ? <div className="space-y-2 border-t border-border pt-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <p className="min-w-0 text-sm wrap-anywhere text-ink-muted"><T>Outstanding receipt debt</T> — <bdi dir="auto">{data.supplier.name}</bdi></p>
+          <p className="min-w-0 text-lg font-semibold tabular-nums wrap-anywhere"><bdi dir="ltr">{data.outstanding} {data.currency}</bdi></p>
+        </div>
+        <Button asChild variant="ghost" className="-ms-2 px-2"><Link href={`/suppliers/${data.supplier.id}/statement?currency=${data.currency}`}><T>Balances and statement</T></Link></Button>
         {!data.supplier.isActive && <p className="text-sm leading-6 text-ink-muted"><T>This supplier is inactive. Existing receipt debt can still be settled.</T></p>}
         {data.outstanding === "0.00" && <p className="text-sm leading-6 text-ink-muted"><T>No outstanding debt in this currency. Supplier advances and overpayments are not accepted.</T></p>}
       </div> : <p className="text-sm leading-6 text-ink-muted"><T>Select a supplier and debt currency to check outstanding debt and record a payment.</T></p>}
     </Panel>
-    <Panel className="space-y-5">
-      <h2 id="payment-history-heading" className="text-base font-semibold"><T>Recorded payments</T> — <bdi dir="ltr">{data.currency}</bdi></h2>
-      {!data.payments.length ? <p className="text-sm leading-6 text-ink-muted"><T>No supplier payments match this view.</T></p> : <ul className="divide-y divide-border/70">
-        {data.payments.map((payment) => <li key={payment.id} id={`payment-${payment.id}`} className="space-y-3 py-5 first:pt-0">
+    <Panel aria-labelledby="payment-history-heading" className="p-0 sm:p-0">
+      <h2 id="payment-history-heading" className="border-b border-border px-4 py-3 text-sm font-semibold"><T>Recorded payments</T> — <bdi dir="ltr">{data.currency}</bdi></h2>
+      {!data.payments.length ? <p className="p-4 text-sm leading-6 text-ink-muted"><T>No supplier payments match this view.</T></p> : <ul className="divide-y divide-border">
+        {data.payments.map((payment) => <li key={payment.id} id={`payment-${payment.id}`} className="space-y-3 p-4">
           <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0 space-y-1 [overflow-wrap:anywhere]">
             <p className="font-medium"><bdi dir="auto">{payment.supplierName}</bdi></p>
             <p className="text-sm text-ink-muted"><T>Payment date:</T> <time dateTime={payment.paidOn} dir="ltr">{payment.paidOn}</time></p>
-          </div><p className="font-semibold tabular-nums [overflow-wrap:anywhere]"><bdi dir="ltr">{payment.amount} {payment.currency}</bdi></p></div>
+          </div><p className="min-w-0 text-end font-semibold"><ExactNumber value={payment.amount} currency={payment.currency} /></p></div>
           <p className="text-sm leading-6 text-ink-muted"><T>Cash paid:</T> <bdi dir="ltr">{payment.afnCash} AFN + {payment.pkrCash} PKR</bdi>
             {payment.pkrPerAfn && <> · <T>Agreed rate:</T> <bdi dir="ltr">1 AFN = {payment.pkrPerAfn} PKR</bdi></>}</p>
           {(payment.reference || payment.note) && <p className="whitespace-pre-wrap text-sm leading-6 [overflow-wrap:anywhere]"><bdi dir="auto">{payment.reference}{payment.reference && payment.note ? " — " : ""}{payment.note}</bdi></p>}
@@ -58,7 +61,7 @@ export default async function PaymentsPage({ searchParams }: Props = {}) {
           </details>
         </li>)}
       </ul>}
-      {(data.after || data.paymentId || data.nextCursor) && <nav aria-labelledby="payment-history-heading" className="flex flex-wrap gap-3">
+      {(data.after || data.paymentId || data.nextCursor) && <nav aria-labelledby="payment-history-heading" className="flex flex-wrap gap-2 border-t border-border p-4">
         {(data.after || data.paymentId) && <Button asChild variant="outline"><Link href={`/payments?${scope}`}><T>Latest payments</T></Link></Button>}
         {data.nextCursor && <Button asChild variant="outline"><Link href={`/payments?${scope}&after=${data.nextCursor}`}><T>Older payments</T></Link></Button>}
       </nav>}

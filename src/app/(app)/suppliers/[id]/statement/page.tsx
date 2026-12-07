@@ -3,7 +3,7 @@ import Link from "next/link";
 import { T } from "gt-next";
 import { ExactNumber } from "@/components/exact-number";
 import { Button } from "@/components/ui/button";
-import { PageHeader, Panel } from "@/components/workspace";
+import { BackLink, PageHeader, Panel } from "@/components/workspace";
 import { getSupplierAccount } from "@/db/supplier-statements";
 
 export const metadata: Metadata = { title: "Supplier statement" };
@@ -16,8 +16,8 @@ export default async function StatementPage({ params, searchParams }: Props) {
   const base = `/suppliers/${data.supplier.id}/statement`;
   const paymentScope = new URLSearchParams({ supplierId: data.supplier.id, currency: data.currency }).toString();
   const balance = data.balances.find((row) => row.currency === data.currency);
-  return <div className="space-y-7">
-    <Link href={`/suppliers/${data.supplier.id}`} className="inline-flex min-h-11 items-center text-sm text-primary underline"><T>Supplier details</T></Link>
+  return <div className="space-y-6">
+    <BackLink href={`/suppliers/${data.supplier.id}`}><T>Supplier details</T></BackLink>
     <PageHeader title={<T>Supplier statement</T>} description={<bdi dir="auto" className="[overflow-wrap:anywhere]">{data.supplier.name}</bdi>}
       action={data.canRecord && balance?.outstanding !== "0.00" ? <Button asChild><Link href={`/payments/new?${paymentScope}`}><T>Record supplier payment</T></Link></Button> : undefined} />
     <Panel aria-labelledby="account-balances" className="space-y-5">
@@ -36,16 +36,16 @@ export default async function StatementPage({ params, searchParams }: Props) {
       {!data.supplier.isActive && <p className="border-t border-border/70 pt-4 text-sm leading-6 text-ink-muted"><T>Inactive supplier. Recorded debt and settlements remain available.</T></p>}
       {data.supplier.paymentTerms && <p className="whitespace-pre-wrap text-sm leading-6 text-ink-muted [overflow-wrap:anywhere]"><T>Payment terms:</T> <bdi dir="auto">{data.supplier.paymentTerms}</bdi></p>}
     </Panel>
-    <Panel aria-labelledby="statement-heading" className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <Panel aria-labelledby="statement-heading" className="p-0 sm:p-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
         <h2 id="statement-heading" className="text-base font-semibold"><T>Account postings</T> · <bdi dir="ltr">{data.currency}</bdi></h2>
         <nav aria-labelledby="statement-currency" className="flex flex-wrap gap-2"><span id="statement-currency" className="sr-only"><T>Statement currency</T></span>{data.balances.map((row) => <Button key={row.currency} asChild variant={row.currency === data.currency ? "secondary" : "outline"}>
           <Link href={`${base}?currency=${row.currency}`} aria-current={row.currency === data.currency ? "page" : undefined}><bdi dir="ltr">{row.currency}</bdi></Link>
         </Button>)}</nav>
       </div>
-      <p className="text-sm leading-6 text-ink-muted"><T>Posting order, newest first. Balances include all earlier postings in this currency. Payment dates are shown separately.</T></p>
-      {!data.entries.length ? <p className="text-sm leading-6 text-ink-muted"><T>No account postings in this currency. Accepted receipts and supplier settlements will appear here.</T></p> :
-        <ol className="divide-y divide-border/70">{data.entries.map((entry) => <li key={`${entry.kind}:${entry.id}`} className="space-y-3 py-5 first:pt-0">
+      <p className="border-b border-border px-4 py-3 text-sm leading-6 text-ink-muted"><T>Posting order, newest first. Balances include all earlier postings in this currency. Payment dates are shown separately.</T></p>
+      {!data.entries.length ? <p className="p-4 text-sm leading-6 text-ink-muted"><T>No account postings in this currency. Accepted receipts and supplier settlements will appear here.</T></p> :
+        <ol className="divide-y divide-border">{data.entries.map((entry) => <li key={`${entry.kind}:${entry.id}`} className="space-y-3 p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0 space-y-1">
               <h3 className="font-medium">{entry.kind === "receipt" ? <T>Receipt debt</T> : entry.kind === "payment" ? <T>Cash payment</T> : <T>Owner-approved reduction (not cash)</T>}</h3>
@@ -75,7 +75,7 @@ export default async function StatementPage({ params, searchParams }: Props) {
             {entry.paymentId && <Link className="inline-flex min-h-11 items-center gap-1 text-primary underline" href={`/payments?${paymentScope}&paymentId=${entry.paymentId}#payment-${entry.paymentId}`}><T>Supplier payment</T> · <bdi dir="ltr">{entry.paymentId.slice(0, 8)}</bdi></Link>}
           </div>
         </li>)}</ol>}
-      {(data.after || data.nextCursor) && <nav aria-labelledby="statement-heading" className="flex flex-wrap gap-3">
+      {(data.after || data.nextCursor) && <nav aria-labelledby="statement-heading" className="flex flex-wrap gap-2 border-t border-border p-4">
         {data.after && <Button asChild variant="outline"><Link href={`${base}?currency=${data.currency}`}><T>Latest entries</T></Link></Button>}
         {data.nextCursor && <Button asChild variant="outline"><Link href={`${base}?${new URLSearchParams({ currency: data.currency, after: data.nextCursor })}`}><T>Older entries</T></Link></Button>}
       </nav>}

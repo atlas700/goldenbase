@@ -27,8 +27,8 @@ shadcn/ui and references from [Notion's workspace navigation](https://www.notion
   Actions, Zod validation, authorization, and exact numeric formatting.
 - Ship the foundation and Products first. Migrate purchases and receipts, then
   inventory, then suppliers and payments. Finish with Overview, settings, and
-  public and sign-in screens. Each slice uses the same tokens and is reviewable
-  on its own.
+  public and sign-in screens. Review all slices together in the workspace
+  redesign PR and merge them in one release.
 
 ## Consequences
 

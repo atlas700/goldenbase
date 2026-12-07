@@ -1,6 +1,7 @@
 # UI primitives
 
-Button, Input, Select, Field, Badge, Table, and Sheet are adapted from the MIT-licensed
+Button, Input, Textarea, Select, Field, Badge, Table, Alert, Skeleton, Sheet,
+and the Alert Dialog used by ConfirmSubmit are adapted from the MIT-licensed
 [shadcn/ui new-york-v4 components](https://github.com/shadcn-ui/ui/tree/main/apps/v4/registry/new-york-v4/ui).
 Styles use GoldenBase tokens, 44px touch targets, and logical
 directional properties. Field exposes only the native elements this app needs.
@@ -9,7 +10,9 @@ Select wraps the installed Radix Select primitives with the shared trigger, port
 menu and keyboard/RTL behavior. A hidden native select may support form submission;
 the visible language picker and business dropdowns use the styled Radix control.
 Sheet uses Radix Dialog with a logical leading edge for mobile navigation.
-The catalogue table preserves header associations when its rows stack on mobile.
+Record tables preserve header associations when their rows stack on mobile.
+ConfirmSubmit opens a labelled Alert Dialog and submits the original named
+button only after confirmation.
 
 Copyright (c) 2023 shadcn
 
