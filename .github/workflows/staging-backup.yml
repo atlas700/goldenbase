@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   backup:
-    if: github.repository == 'atlas700/bazardaftar' && github.ref == 'refs/heads/main'
+    if: github.repository_id == '1378706653' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     container: postgres:18-bookworm

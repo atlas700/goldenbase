@@ -42,7 +42,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Restore and compare synthetic staging with restricted runtime grants
-        if: github.event_name == 'workflow_dispatch' && inputs.recovery && github.repository == 'atlas700/bazardaftar'
+        if: github.event_name == 'workflow_dispatch' && inputs.recovery && github.repository_id == '1378706653'
         run: |
           docker run --rm --network host --add-host restore:127.0.0.1 \
             --volume "$PWD:/workspace:ro" --workdir /workspace \
