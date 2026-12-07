@@ -58,6 +58,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             signInUrl="/sign-in"
             signInFallbackRedirectUrl="/dashboard"
             afterSignOutUrl="/"
+            localization={{ signIn: { start: { title: "Sign in to GoldenBase" } } }}
           >
             {children}
           </AuthProvider>

@@ -5,7 +5,8 @@ test.beforeAll(async () => { await clerkSetup(); });
 
 test("authenticate, receive once, and pay a supplier without changing stock", async ({ page, pilot }) => {
   page.on("dialog", (dialog) => dialog.accept());
-  await page.goto("/");
+  await page.goto("/sign-in");
+  await expect(page.getByText("Sign in to GoldenBase", { exact: true })).toBeVisible();
   await clerk.signIn({ page, emailAddress: pilot.email });
   await page.evaluate(async (organization) => { await window.Clerk.setActive({ organization }); }, pilot.clerkOrganizationId);
   await page.goto("/dashboard");
