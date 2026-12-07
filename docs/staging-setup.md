@@ -5,14 +5,17 @@ environment is connected at https://bazardaftar.netlify.app. See the dated
 [isolated recovery handoff](handoffs/34-isolated-staging-recovery.md) for evidence
 and remaining acceptance. Follow [ADR 0018](adr/0018-managed-pilot-hosting.md): synthetic records
 only, founder-owned accounts, no paid upgrade. Task 34 tracking was closed by
-founder direction; G4 deployment and Task 35 admission remain open.
+founder direction. On 8 December Kabul, the founder closed the Task 35 tracking
+issues and directed [local synthetic rehearsal](pilot-rehearsal.md) to proceed.
+Hosted staging acceptance and G4 deployment remain open.
 
 The current target is the independent Free synthetic project restored from the
 15 November 10:50:55 UTC archive, not an existing production-named branch. The
 restricted pooled runtime and direct read-only backup credentials are separate
 from the restore owner. Main's cleared-cache deploy, `/health` 200 and freshness
 UP were recorded on 16 November UTC. A 17 November current-main backup and
-freshness check also passed; provider quota/spending evidence still blocks Task 35.
+freshness check also passed. Reverify a current-main backup and provider quota
+or spending alert delivery before hosted rehearsal.
 Hosted public navigation/development sign-in and the full disposable CI workflow
 are separate evidence. Do not repeat provisioning or overwrite an existing DB.
 

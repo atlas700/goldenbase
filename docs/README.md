@@ -53,6 +53,8 @@ need founder or pilot evidence are labelled **Open**.
 - [Task 34 connected staging and backup recovery evidence](handoffs/34-staging-backup-recovery.md)
 - [Task 34 application recovery and free staging monitoring](handoffs/34-staging-recovery-verification.md)
 - [Task 34 founder closure, synthetic recovery evidence and remaining operational gates](handoffs/34-isolated-staging-recovery.md)
+- [Task 35 pilot rehearsal runbook](pilot-rehearsal.md)
+- [Task 35 preparation handoff](handoffs/35-pilot-rehearsal.md)
 - [Staging guideline alignment and remaining acceptance](handoffs/staging-guideline-alignment.md)
 - [Supplier contact policy](adr/0021-supplier-contact-records.md)
 - [Workspace design-system decision](adr/0020-workspace-design-system.md)
