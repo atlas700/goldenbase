@@ -4,41 +4,46 @@
 
 :root {
   color-scheme: light;
-  --page: #f5f5f7;
-  --surface: #ffffff;
-  --sidebar: #eeeef1;
-  --ink: #1d1d1f;
-  --ink-muted: #626269;
-  --primary: #0066cc;
-  --primary-strong: #0055ad;
-  --on-primary: #ffffff;
-  --muted: #ededf0;
-  --border: #dedee3;
-  --ring: #0066cc;
-  --destructive: #b42318;
-  --success: #217347;
-  --input: #929299;
-  --highlight: #7950a3;
-  --radius: 0.75rem;
+  --page: #fbf9f4;
+  --surface: #fffdf8;
+  --sidebar: #f1ede3;
+  --ink: #24221d;
+  --ink-muted: #635c50;
+  --primary: #765013;
+  --primary-strong: #5c3b0a;
+  --on-primary: #fffaf0;
+  --muted: #eee8dc;
+  --border: #d9d1c2;
+  --ring: #805912;
+  --destructive: #a92c25;
+  --success: #26633f;
+  --input: #918675;
+  --highlight: #71502a;
+  --radius: 0.375rem;
+  --font-interface: var(--font-geist-sans, system-ui), sans-serif;
+}
+
+:root[dir="rtl"] {
+  --font-interface: var(--font-pashto), Tahoma, sans-serif;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #18181b;
-  --surface: #232326;
-  --sidebar: #1c1c1f;
-  --ink: #f4f4f5;
-  --ink-muted: #b0b0b8;
-  --primary: #72b7ff;
-  --primary-strong: #9acbff;
-  --on-primary: #111820;
-  --muted: #2e2e33;
-  --border: #45454d;
-  --ring: #72b7ff;
-  --destructive: #ff9b91;
-  --success: #78d4a2;
-  --input: #85858f;
-  --highlight: #c7a3e8;
+  --page: #1b1a17;
+  --surface: #23211c;
+  --sidebar: #24211b;
+  --ink: #f5f0e4;
+  --ink-muted: #bcb3a3;
+  --primary: #e5bf79;
+  --primary-strong: #f4d39c;
+  --on-primary: #2d210d;
+  --muted: #322d24;
+  --border: #423b30;
+  --ring: #e5bf79;
+  --destructive: #ffa69a;
+  --success: #8bd4a6;
+  --input: #847968;
+  --highlight: #dec092;
 }
 
 @theme inline {
@@ -67,20 +72,18 @@
   --color-highlight: var(--highlight);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 0.25rem);
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", var(--font-geist-sans), "Noto Sans Arabic", Tahoma, sans-serif;
+  --font-sans: var(--font-interface);
   --font-mono: var(--font-geist-mono), monospace;
 }
 
 @layer base {
   html { scroll-padding-top: 6rem; scrollbar-gutter: stable; }
-  html:has(dialog[open]) { overflow: hidden; }
-  body { letter-spacing: -0.012em; }
   button, a, input, select, summary { -webkit-tap-highlight-color: transparent; }
   button:not(:disabled), summary { cursor: pointer; }
-  ::selection { background: #cce5ff; color: #1d1d1f; }
+  ::selection { background: var(--primary); color: var(--on-primary); }
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
   summary::marker { color: var(--ink-muted); }
-  [dir="rtl"] body { letter-spacing: normal; }
+  html[dir="rtl"] body { line-height: 1.7; }
 }
 
 @media (prefers-reduced-motion: reduce) {

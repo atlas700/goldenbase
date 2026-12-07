@@ -38,6 +38,12 @@ describe("product pages and form", () => {
     expect(ids).toHaveLength(4);
     for (const id of ids) expect(markup).toContain(`id="${id}"`);
   });
+  it("associates catalogue data with table headers and keeps the product as the row label", async () => {
+    const markup = renderToStaticMarkup(await ProductsPage());
+    expect(markup).toMatch(/<table[^>]*aria-labelledby="product-list"/);
+    expect(markup).toMatch(/<th[^>]*scope="col"[^>]*>Weight unit<\/th>/);
+    expect(markup).toMatch(/<th[^>]*scope="row"[^>]*>[\s\S]*?href="\/products\/product"/);
+  });
   it("provides empty states and directs setup when no active unit exists", async () => {
     mocks.getProducts.mockResolvedValue([]);
     mocks.getCatalogWorkspace.mockResolvedValue({ units: [], categories: [], canManage: true });

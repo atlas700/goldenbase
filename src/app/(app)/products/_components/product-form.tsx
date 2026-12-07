@@ -26,7 +26,7 @@ export function ProductForm({ product, units, categories }: ProductFormProps) {
   const id = useId();
   const invalid = state.status === "invalid" ? state.fields : [];
   return <form action={action} aria-busy={pending} aria-describedby={`${id}-feedback`} className="space-y-5">
-    <fieldset disabled={pending} className="grid min-w-0 gap-5 sm:grid-cols-2 disabled:opacity-60">
+    <fieldset disabled={pending} className="grid min-w-0 gap-4 sm:grid-cols-2 disabled:opacity-60">
       {product && <input type="hidden" name="id" value={product.id} />}
       <Field data-invalid={invalid.includes("name")}>
         <FieldLabel htmlFor={`${id}-name`}><T>Product name</T></FieldLabel>
@@ -67,7 +67,7 @@ export function ProductForm({ product, units, categories }: ProductFormProps) {
         </Select>
         {invalid.includes("categoryId") && <FieldError id={`${id}-category-error`}><T>Choose an active category or no category.</T></FieldError>}
       </Field>
-      <div className="flex flex-wrap gap-3 border-t border-border/70 pt-5 sm:col-span-2">
+      <div className="flex flex-wrap gap-2 border-t border-border pt-4 sm:col-span-2">
         <Button type="submit" name="operation" value={product ? "update-product" : "create-product"}>
           {product ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
           {product ? <T>Save changes</T> : <T>Add product</T>}

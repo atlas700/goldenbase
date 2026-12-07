@@ -10,7 +10,7 @@ vi.mock("@/db/authorization", () => ({ requirePermission: vi.fn() }));
 vi.mock("@/auth/components", () => ({ SignOut: () => null }));
 vi.mock("@/app/_components/locale-picker", () => ({ LocalePicker: () => null }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/dashboard", redirect: vi.fn() }));
-vi.mock("gt-next", () => ({ T: ({ children }: { children: ReactNode }) => children, useGT: () => (text: string) => text }));
+vi.mock("gt-next", () => ({ T: ({ children }: { children: ReactNode }) => children, useGT: () => (text: string) => text, useLocaleDirection: () => "ltr" }));
 import AppLayout from "./layout";
 import SettingsPage from "./settings/page";
 import { hasPermission } from "@/auth/permissions";
@@ -27,7 +27,8 @@ describe("workspace identity and permitted actions", () => {
     const html = renderToStaticMarkup(await AppLayout({ children: "Records" }));
     expect(html).toContain('aria-label="Open navigation"');
     expect(html).toContain('aria-haspopup="dialog"');
-    expect(html).toContain("<dialog");
+    expect(html).toContain('data-slot="sheet-trigger"');
+    expect(html).toContain('aria-expanded="false"');
     expect(html).not.toContain("overflow-x-auto");
   });
 

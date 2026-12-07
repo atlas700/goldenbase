@@ -6,8 +6,10 @@ import { Check, Plus } from "lucide-react";
 import type { getSupplier } from "@/db/suppliers";
 import { supplierTypes } from "@/domain/supplier";
 import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
 import { ConfirmSubmit } from "@/components/ui/confirm-submit";
-import { Input, inputClass } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { updateSupplier } from "../actions";
@@ -31,12 +33,12 @@ export function SupplierForm({ supplier }: { supplier?: Awaited<ReturnType<typeo
     { key: "notes", label: gt("Notes (optional)"), max: 2000, error: gt("Use notes of at most 2,000 characters.") },
   ] as const;
   return <form action={action} aria-busy={pending} aria-describedby={`${id}-feedback`} className="space-y-5">
-    {state.status === "invalid" && <div ref={summary} tabIndex={-1} role="alert" aria-labelledby={`${id}-error-title`} className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm outline-offset-4">
+    {state.status === "invalid" && <Alert ref={summary} tabIndex={-1} role="alert" aria-labelledby={`${id}-error-title`}>
       <p id={`${id}-error-title`} className="font-medium"><T>Check the highlighted fields.</T></p>
       <ul className="mt-2 list-inside list-disc space-y-1">{fields.filter(({ key }) => invalid.includes(key)).map(({ key, error }) =>
         <li key={key}><a href={`#${id}-${key}`} className="underline underline-offset-2">{error}</a></li>)}</ul>
-    </div>}
-    <fieldset disabled={pending} className="grid min-w-0 gap-5 sm:grid-cols-2 disabled:opacity-60">
+    </Alert>}
+    <fieldset disabled={pending} className="grid min-w-0 gap-4 sm:grid-cols-2 disabled:opacity-60">
       {/* A control named id shadows form.id and drops React's named submitter. */}
       {supplier && <input type="hidden" name="supplierId" value={supplier.id} />}
       {fields.map(({ key, label, max, error }) => <Field key={key} data-invalid={invalid.includes(key)}>
@@ -48,9 +50,9 @@ export function SupplierForm({ supplier }: { supplier?: Awaited<ReturnType<typeo
           <SelectContent><SelectItem value="unspecified"><T>Not specified</T></SelectItem>
             {supplierTypes.map((type) => <SelectItem key={type} value={type}><SupplierType type={type} /></SelectItem>)}
           </SelectContent>
-        </Select> : key === "notes" || key === "paymentTerms" ? <textarea
+        </Select> : key === "notes" || key === "paymentTerms" ? <Textarea
           id={`${id}-${key}`} name={key} value={values[key]} onChange={(event) => setValues({ ...values, [key]: event.target.value })}
-          maxLength={max} rows={3} dir="auto" className={`${inputClass} resize-y`}
+          maxLength={max} rows={3} dir="auto"
           aria-invalid={invalid.includes(key)} aria-describedby={invalid.includes(key) ? `${id}-${key}-error` : key === "paymentTerms" ? `${id}-terms-hint` : undefined} /> : <Input
           id={`${id}-${key}`} name={key} value={values[key]} onChange={(event) => setValues({ ...values, [key]: event.target.value })}
           required={key === "name"} maxLength={max} type={key === "phone" ? "tel" : "text"} dir="auto"
@@ -59,7 +61,7 @@ export function SupplierForm({ supplier }: { supplier?: Awaited<ReturnType<typeo
         {invalid.includes(key) && <FieldError id={`${id}-${key}-error`}>{error}</FieldError>}
         {key === "paymentTerms" && <FieldDescription id={`${id}-terms-hint`}><T>Record the agreement in words, such as payment on delivery.</T></FieldDescription>}
       </Field>)}
-      <div className="flex flex-wrap gap-3 border-t border-border/70 pt-5 sm:col-span-2">
+      <div className="flex flex-wrap gap-3 border-t border-border pt-4 sm:col-span-2">
         <Button type="submit" name="operation" value={supplier ? "update-supplier" : "create-supplier"}>
           {supplier ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}{supplier ? <T>Save changes</T> : <T>Add supplier</T>}
         </Button>

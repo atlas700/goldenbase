@@ -6,6 +6,8 @@ import { SignIn } from "@/auth/components";
 import { getSession } from "@/auth/server";
 import { Brand } from "@/components/workspace";
 import { LocalePicker } from "@/app/_components/locale-picker";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -13,26 +15,39 @@ export default async function SignInPage() {
   if (await getSession()) redirect("/dashboard");
 
   return (
-    <main className="grid min-h-dvh place-items-center bg-page px-4 py-12 sm:px-6">
+    <main className="mx-auto min-h-dvh max-w-2xl space-y-8 px-4 py-6 sm:px-6">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+        <Link href="/" className="inline-flex min-h-11 items-center"><Brand compact /></Link>
+        <div className="flex flex-wrap gap-2"><ThemeToggle /><LocalePicker /></div>
+      </header>
       <section
-        className="flex w-full max-w-md flex-col items-center gap-7"
+        className="mx-auto flex w-full max-w-md flex-col items-center gap-4"
         aria-labelledby="sign-in-heading"
       >
-        <Link href="/" className="mb-2 inline-flex min-h-11 items-center"><Brand compact /></Link>
-        <LocalePicker />
         <h1
           id="sign-in-heading"
-          className="text-center text-2xl font-semibold tracking-tight text-ink"
+          className="text-center text-2xl font-semibold text-ink ltr:tracking-tight"
         >
           <T>Sign in to your workspace</T>
         </h1>
-        <SignIn withSignUp={false} transferable={false} />
-        <Link
-          className="inline-flex min-h-11 items-center rounded-xl px-4 text-sm text-ink-muted hover:text-primary"
-          href="/"
-        >
-          <T>Return to home</T>
-        </Link>
+        <SignIn withSignUp={false} transferable={false} appearance={{
+          variables: {
+            colorBackground: "var(--surface)",
+            colorForeground: "var(--ink)",
+            colorMuted: "var(--muted)",
+            colorMutedForeground: "var(--ink-muted)",
+            colorPrimary: "var(--primary)",
+            colorPrimaryForeground: "var(--on-primary)",
+            colorBorder: "var(--input)",
+            colorRing: "var(--ring)",
+            colorInput: "var(--page)",
+            colorInputForeground: "var(--ink)",
+            colorDanger: "var(--destructive)",
+            borderRadius: "var(--radius)",
+          },
+          elements: { rootBox: "max-w-full", cardBox: "max-w-full shadow-none border border-border" },
+        }} />
+        <Button asChild variant="ghost"><Link href="/"><T>Return to home</T></Link></Button>
       </section>
     </main>
   );

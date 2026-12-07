@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { T } from "gt-next";
-import { ArrowLeft } from "lucide-react";
-import { PageHeader, Panel } from "@/components/workspace";
+import { BackLink, PageHeader, Panel } from "@/components/workspace";
 import { Button } from "@/components/ui/button";
 import { getPurchase } from "@/db/purchases";
 import { PurchaseNumber, trimPurchaseQuantity } from "../_components/purchase-number";
@@ -14,13 +13,17 @@ export const metadata: Metadata = { title: "Purchase details" };
 export default async function PurchasePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const purchase = await getPurchase(id);
-  return <div className="space-y-7">
-    <Link href="/purchases" className="inline-flex min-h-11 items-center gap-2 text-sm text-ink-muted hover:text-primary"><ArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden="true" /><T>Purchases</T></Link>
-    <PageHeader title={<bdi dir="auto" className="break-words">{purchase.supplierName}</bdi>}
-      description={<T>Supplier agreement</T>} action={<PurchaseStatus status={purchase.status} />} />
-    {purchase.canManage && purchase.status === "draft" && <Button variant="outline" asChild><Link href={`/purchases/${purchase.id}/edit`}><T>Edit purchase draft</T></Link></Button>}
-    {purchase.canAccept && (purchase.status === "ordered" || purchase.status === "partially_received") && <Button asChild><Link href={`/purchases/${purchase.id}/receive`}><T>Accept delivery</T></Link></Button>}
-    <Panel className="shadow-none">
+  return <div className="space-y-6">
+    <div className="space-y-3">
+      <BackLink href="/purchases"><T>Purchases</T></BackLink>
+      <PageHeader title={<bdi dir="auto" className="wrap-anywhere">{purchase.supplierName}</bdi>}
+        description={<T>Supplier agreement</T>} action={<>
+          {purchase.canManage && purchase.status === "draft" && <Button variant="outline" asChild><Link href={`/purchases/${purchase.id}/edit`}><T>Edit purchase draft</T></Link></Button>}
+          {purchase.canAccept && (purchase.status === "ordered" || purchase.status === "partially_received") && <Button asChild><Link href={`/purchases/${purchase.id}/receive`}><T>Accept delivery</T></Link></Button>}
+        </>} />
+    </div>
+    <Panel className="space-y-4">
+      <PurchaseStatus status={purchase.status} />
       <dl className="grid min-w-0 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <div className="min-w-0"><dt className="text-sm text-ink-muted"><T>Warehouse</T></dt><dd className="mt-2 break-words font-medium"><bdi dir="auto">{purchase.warehouseName}</bdi></dd></div>
         <div><dt className="text-sm text-ink-muted"><T>Created (UTC)</T></dt><dd className="mt-2 text-sm"><time dateTime={purchase.createdAt.toISOString()}>{purchase.createdAt.toISOString().slice(0, 16).replace("T", " ")}</time></dd></div>
@@ -30,9 +33,9 @@ export default async function PurchasePage({ params }: { params: Promise<{ id: s
         {purchase.cancellationReason && <div className="min-w-0 sm:col-span-2"><dt className="text-sm text-ink-muted"><T>Owner-approved cancellation</T></dt><dd className="mt-2 break-words text-sm"><bdi dir="auto">{purchase.cancellationReason}</bdi></dd></div>}
       </dl>
     </Panel>
-    <Panel className="overflow-hidden p-0 shadow-none sm:p-0" aria-labelledby="purchase-lines">
-      <h2 id="purchase-lines" className="border-b border-border/70 px-5 py-5 font-semibold sm:px-6"><T>Purchase lines</T></h2>
-      <ol className="divide-y divide-border/60">{purchase.items.map((item) => <li key={item.id} className="space-y-5 px-5 py-5 sm:px-6">
+    <Panel className="p-0 sm:p-0" aria-labelledby="purchase-lines">
+      <h2 id="purchase-lines" className="border-b border-border px-4 py-3 text-sm font-semibold"><T>Purchase lines</T></h2>
+      <ol className="divide-y divide-border">{purchase.items.map((item) => <li key={item.id} className="space-y-4 p-4">
         <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><h3 className="break-words font-semibold"><bdi dir="auto">{item.productName}</bdi></h3>
           {item.productSku && <p className="mt-1 break-words text-sm text-ink-muted"><bdi dir="auto">{item.productSku}</bdi></p>}</div>
           <p className="max-w-full font-semibold"><PurchaseNumber value={item.lineTotal} currency={purchase.currency} /></p></div>
@@ -48,7 +51,7 @@ export default async function PurchasePage({ params }: { params: Promise<{ id: s
       </li>)}</ol>
     </Panel>
     <ReceiptHistory purchase={purchase} />
-    {(purchase.status === "draft" || purchase.status === "ordered") && (purchase.canManage || purchase.canCancel) && <Panel className="shadow-none"><PurchaseLifecycle key={`${purchase.organizationId}:${purchase.id}:${purchase.revision}`} purchase={purchase} requestId={randomUUID()} /></Panel>}
+    {(purchase.status === "draft" || purchase.status === "ordered") && (purchase.canManage || purchase.canCancel) && <Panel><PurchaseLifecycle key={`${purchase.organizationId}:${purchase.id}:${purchase.revision}`} purchase={purchase} requestId={randomUUID()} /></Panel>}
     <p className="text-sm leading-6 text-ink-muted">{purchase.status === "cancelled" ? <T>This purchase is cancelled and stays in history.</T> : <T>Stock and supplier debt change when a delivery is accepted.</T>}</p>
   </div>;
 }

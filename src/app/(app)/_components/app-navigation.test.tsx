@@ -32,8 +32,13 @@ describe("workspace navigation", () => {
     expect(html).toContain('href="/products"');
   });
 
-  it("offers no business routes to an unrecognized role", () => {
-    expect(renderToStaticMarkup(<AppNavigation role="unknown" />)).not.toContain("href=");
+  it("groups trading links and business settings without empty sections", () => {
+    const html = renderToStaticMarkup(<AppNavigation role="owner" />);
+    expect(html).toMatch(/<ul[^>]*aria-label="Trading"[^>]*>[\s\S]*?href="\/purchases"[\s\S]*?<\/ul>/);
+    expect(html).toMatch(/<ul[^>]*aria-label="Business settings"[^>]*>[\s\S]*?href="\/settings"[\s\S]*?<\/ul>/);
+    const unknown = renderToStaticMarkup(<AppNavigation role="unknown" />);
+    expect(unknown).not.toContain("href=");
+    expect(unknown).not.toContain("<ul");
   });
 
   it("keeps supplier details in the current navigation section", () => {

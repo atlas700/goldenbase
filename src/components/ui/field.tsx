@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 export function Field({ className, ...props }: ComponentProps<"div">) {
-  return <div role="group" data-slot="field" className={cn("flex min-w-0 flex-col gap-2.5 data-[invalid=true]:text-destructive", className)} {...props} />;
+  return <div role="group" data-slot="field" className={cn("flex min-w-0 flex-col gap-2 data-[invalid=true]:text-destructive", className)} {...props} />;
 }
 
 export function FieldLabel({ className, ...props }: ComponentProps<"label">) {

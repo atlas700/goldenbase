@@ -1,6 +1,6 @@
 # ADR 0020 — Apple-inspired workspace with shadcn/ui primitives
 
-- Status: Accepted
+- Status: Superseded by [ADR 0022](0022-ledger-workspace-design-system.md)
 - Date: 31 October 2026
 
 **Current gate note — 5 November 2026:** G1 was accepted on 1 November under

@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { T, Var, useGT } from "gt-next";
 import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import type { PaymentState } from "@/db/supplier-payments";
@@ -46,7 +47,7 @@ export function SettlementForm(props: Props) {
     <input type="hidden" name="requestId" value={retryId} />
     {props.kind === "cash" ? <><input type="hidden" name="supplierId" value={props.supplierId} /><input type="hidden" name="debtCurrency" value={props.currency} /></>
       : <><input type="hidden" name="paymentId" value={props.paymentId} /><input type="hidden" name="payableId" value={props.payableId} /></>}
-    {state.status !== "idle" && state.status !== "success" && <div ref={feedback} role="alert" tabIndex={-1} className="space-y-2 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm leading-6 outline-offset-4">
+    {state.status !== "idle" && state.status !== "success" && <Alert ref={feedback} role="alert" tabIndex={-1} className="space-y-2">
       {state.status === "invalid" && <><p><T>Check the marked fields. The remaining debt and rounding allowance may have changed.</T></p>
         {labels.filter((field) => invalid(field.name)).map((field) => <a key={field.name} href={`#${id}-${field.name}`} className="flex min-h-11 items-center underline underline-offset-2">{field.label}</a>)}
         {state.fields.some((field) => ["references", "requestId", "supplierId", "debtCurrency", "paymentId", "payableId"].includes(field)) && <p><T>Reopen this entry from supplier payments to check its supplier, currency and receipt.</T></p>}
@@ -55,7 +56,7 @@ export function SettlementForm(props: Props) {
       {state.status === "conflict" && <p><T>This request was already used with different details. Check recorded payments before starting a new entry.</T></p>}
       {state.status === "error" && <p><T>Recording could not be confirmed. Retry with the same details or check recorded payments before starting again. Reference: <Var>{state.correlationId}</Var></T></p>}
       <a href="/payments" className="inline-flex min-h-11 items-center text-primary underline"><T>Check recorded payments</T></a>
-    </div>}
+    </Alert>}
     <fieldset disabled={pending} className="min-w-0 space-y-5">
       <legend className="sr-only">{cash ? <T>Cash payment details</T> : <T>Owner-approved rounding reduction</T>}</legend>
       {fields.map((field) => {

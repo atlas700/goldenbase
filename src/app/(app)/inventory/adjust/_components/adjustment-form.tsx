@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { T, Var, useGT } from "gt-next";
 import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -34,7 +35,7 @@ export function AdjustmentForm({ products, warehouse, requestId }: {
     if (!window.confirm(gt("Record this stock adjustment? Review the product, signed weight and reason before confirming."))) event.preventDefault();
   }}>
     <input type="hidden" name="requestId" value={retryId} /><input type="hidden" name="warehouseId" value={warehouse.id} />
-    {state.status !== "idle" && state.status !== "success" && <div ref={feedback} tabIndex={-1} role="alert" className="space-y-2 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm leading-6 outline-offset-4">
+    {state.status !== "idle" && state.status !== "success" && <Alert ref={feedback} tabIndex={-1} role="alert" className="space-y-2">
       {state.status === "invalid" && <><p><T>Check the marked fields and confirm the product and warehouse are still active.</T></p>
         {Object.entries(labels).filter(([field]) => invalid(field)).map(([field, label]) => <a key={field} href={`#${id}-${field}`} className="flex min-h-11 items-center underline underline-offset-2">{label}</a>)}
         {state.fields.includes("references") && <a href="/inventory/adjust" className="flex min-h-11 items-center underline"><T>Reload active products and warehouse.</T></a>}
@@ -43,7 +44,7 @@ export function AdjustmentForm({ products, warehouse, requestId }: {
       {state.status === "conflict" && <p><T>This request was already used with different details. Check inventory before starting a new adjustment.</T></p>}
       {state.status === "error" && <p><T>Recording could not be confirmed. Retry with the same details or check inventory before starting again. Reference: <Var>{state.correlationId}</Var></T></p>}
       <a href="/inventory" className="inline-flex min-h-11 items-center text-primary underline"><T>Check inventory</T></a>
-    </div>}
+    </Alert>}
     <p className="text-sm leading-6 text-ink-muted [overflow-wrap:anywhere]"><T>Warehouse:</T> <bdi dir="auto">{warehouse.name}</bdi></p>
     <fieldset disabled={pending} className="min-w-0 space-y-5 disabled:opacity-60">
       <legend className="sr-only"><T>Stock adjustment details</T></legend>
@@ -55,7 +56,7 @@ export function AdjustmentForm({ products, warehouse, requestId }: {
         </Select>
         {invalid("productId") && <FieldError id={`${id}-product-error`}><T>Select an active product.</T></FieldError>}
       </Field>
-      <div className="grid min-w-0 gap-5 sm:grid-cols-2">
+      <div className="grid min-w-0 gap-4 sm:grid-cols-2">
         <Field data-invalid={invalid("reasonCode")}><FieldLabel htmlFor={`${id}-reasonCode`}><T>Adjustment type</T> *</FieldLabel>
           <input type="hidden" name="reasonCode" value={values.reasonCode} />
           <Select value={values.reasonCode} disabled={pending} onValueChange={(reasonCode) => setValues((v) => ({ ...v, reasonCode }))}>

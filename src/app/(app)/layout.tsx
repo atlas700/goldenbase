@@ -5,9 +5,10 @@ import { SignOut } from "@/auth/components";
 import { requireSession } from "@/auth/server";
 import { getTenantContext } from "@/db/tenant";
 import { getWorkspaceSummary } from "@/db/workspace";
-import { Building2 } from "lucide-react";
+import { Building2, ChevronsUpDown } from "lucide-react";
 import { T } from "gt-next";
 import { Brand } from "@/components/workspace";
+import { Button } from "@/components/ui/button";
 import { LocalePicker } from "@/app/_components/locale-picker";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { AppNavigation, WorkspaceLocation } from "./_components/app-navigation";
@@ -21,54 +22,58 @@ export default async function AppLayout({ children }: AppLayoutProps) {
   await requireSession();
   if (!await getTenantContext()) redirect("/onboarding");
   const workspace = await getWorkspaceSummary();
+  const business = (
+    <Button asChild variant="outline" className="w-full justify-start bg-transparent text-start">
+      <Link href="/join" prefetch={false}>
+        <Building2 aria-hidden="true" />
+        <bdi dir="auto" className="min-w-0 flex-1 wrap-anywhere">{workspace.name}</bdi>
+        <ChevronsUpDown aria-hidden="true" className="text-ink-muted" />
+        <span className="sr-only"><T>Switch business</T></span>
+      </Link>
+    </Button>
+  );
   return (
-    <div className="min-h-dvh bg-page lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]">
+    <div className="min-h-dvh bg-page lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
       <a
         className="sr-only rounded bg-primary px-4 py-3 font-semibold text-on-primary focus:not-sr-only focus:absolute focus:top-4 focus:start-4 focus:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         href="#main-content"
       >
         <T>Skip to content</T>
       </a>
-      <aside className="sticky top-0 hidden h-dvh overflow-y-auto border-e border-border/70 bg-sidebar lg:flex lg:flex-col">
+      <aside className="sticky top-0 hidden h-dvh overflow-y-auto border-e border-border bg-sidebar lg:flex lg:flex-col">
         <Link
-          className="px-6 py-8 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ring"
+          className="px-5 pt-5 pb-4 focus-visible:outline-offset-[-4px]"
           href="/dashboard"
         >
-          <Brand />
+          <Brand compact />
         </Link>
-        <div className="flex-1 px-4 py-3">
-          <p className="mb-3 px-3 text-[11px] font-medium text-ink-muted"><T>Your business</T></p>
+        <div className="mx-3 border-b border-border pb-4">{business}</div>
+        <div className="flex-1 px-3 py-4">
           <AppNavigation role={workspace.role} />
         </div>
-        <div className="mx-4 border-t border-border px-2 py-5">
-          <p className="mb-3 text-xs leading-5 text-ink-muted"><T>Trading workspace</T></p>
+        <div className="mx-3 border-t border-border py-3">
           <SignOut />
         </div>
       </aside>
       <div className="min-w-0">
-        <header className="flex min-h-16 items-center gap-2 border-b border-border/70 bg-surface px-4 py-3 sm:px-7 lg:gap-4 lg:px-10">
-          <MobileNavigation role={workspace.role}><SignOut /></MobileNavigation>
-          <div className="min-w-0 flex-1 basis-40 space-y-1">
-            <Link href="/join" prefetch={false} className="flex min-h-11 max-w-full items-center gap-2 text-sm font-semibold hover:text-primary">
-              <Building2 aria-hidden="true" className="size-4 shrink-0" />
-              <bdi dir="auto" className="min-w-0 break-words">{workspace.name}</bdi>
-              <span className="sr-only"><T>Switch business</T></span>
-            </Link>
-            <div className="hidden sm:block"><WorkspaceLocation /></div>
+        <header className="flex min-h-14 items-center gap-2 border-b border-border bg-page px-3 py-1.5 sm:px-6 lg:px-8">
+          <MobileNavigation role={workspace.role} business={business}><SignOut /></MobileNavigation>
+          <div className="min-w-0 flex-1">
+            <bdi dir="auto" className="block min-w-0 truncate text-xs text-ink-muted lg:hidden">{workspace.name}</bdi>
+            <WorkspaceLocation />
           </div>
           <div className="ms-auto flex shrink-0 items-center gap-2">
             <ThemeToggle />
-            <div className="hidden sm:block"><LocalePicker /></div>
+            <div className="hidden min-[390px]:block"><LocalePicker /></div>
           </div>
         </header>
-        <div className="flex items-center justify-between gap-3 border-b border-border/70 px-4 py-2 sm:hidden">
-          <WorkspaceLocation />
+        <div className="flex justify-end border-b border-border px-3 py-1.5 min-[390px]:hidden">
           <LocalePicker />
         </div>
         <main
           id="main-content"
           tabIndex={-1}
-          className="mx-auto w-full max-w-7xl px-4 py-7 outline-none sm:px-7 sm:py-10 lg:px-10"
+          className="mx-auto w-full max-w-7xl px-4 py-6 outline-none sm:px-6 sm:py-8 lg:px-8"
         >
           {children}
         </main>

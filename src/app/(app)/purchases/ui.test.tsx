@@ -38,6 +38,10 @@ describe("purchase pages and draft form", () => {
   });
   it("shows saved supplier, total, currency and draft detail link", async () => {
     mocks.getPurchasesWorkspace.mockResolvedValue({ ...workspace, purchases: [purchase] });
+    const register = renderToStaticMarkup(await PurchasesPage());
+    expect(register).toMatch(/<table[^>]*aria-labelledby="purchase-register"/);
+    expect(register).toMatch(/<th[^>]*scope="col"[^>]*>Agreed total<\/th>/);
+    expect(register).toMatch(/<th[^>]*scope="row"[^>]*>[\s\S]*?href="\/purchases\//);
     const markup = renderToStaticMarkup(await PurchasesPage());
     for (const text of ["Helmand Grain", "2,000.00", "AFN", "Draft", 'href="/purchases/purchase"']) expect(markup).toContain(text);
   });
