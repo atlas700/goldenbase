@@ -31,7 +31,7 @@ read and apply both project-local skills:
 This includes page and component layouts, CSS and Tailwind classes, typography,
 colors, spacing, themes, icons, animation, and responsive or interaction styling,
 including small style-only edits. Match the surrounding design for focused edits.
-The accepted [workspace design system](../adr/0020-workspace-design-system.md),
+The accepted [workspace design system](../adr/0022-ledger-workspace-design-system.md),
 shared components and tokens, Pashto/RTL support, and accessibility requirements
 take precedence over conflicting generic skill recommendations.
 

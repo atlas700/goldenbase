@@ -16,7 +16,7 @@ export function SelectTrigger({ className, children, ...props }: ComponentProps<
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
-      className={cn("group flex min-h-11 w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-input bg-surface px-3.5 py-2.5 text-start text-sm text-ink shadow-xs outline-none transition-[border-color,box-shadow] data-[placeholder]:text-ink-muted focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20 disabled:cursor-not-allowed disabled:bg-page disabled:opacity-60 aria-invalid:border-destructive aria-invalid:ring-destructive/20", className)}
+      className={cn("group flex min-h-11 w-full min-w-0 items-center justify-between gap-3 rounded-lg border border-input bg-surface px-3 py-2 text-start text-sm text-ink data-[placeholder]:text-ink-muted focus-visible:border-ring disabled:cursor-not-allowed disabled:bg-page disabled:opacity-60 aria-invalid:border-destructive", className)}
       {...props}
     >
       {children}
@@ -33,7 +33,7 @@ export function SelectContent({ className, children, position = "popper", ...pro
       <SelectPrimitive.Content
         data-slot="select-content"
         position={position}
-        className={cn("z-50 max-h-72 min-w-[8rem] overflow-y-auto rounded-xl border border-border bg-surface p-1.5 text-sm text-ink shadow-xl shadow-ink/10", position === "popper" && "data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1", className)}
+        className={cn("z-50 max-h-72 min-w-[8rem] overflow-y-auto rounded-lg border border-border bg-surface p-1 text-sm text-ink shadow-md shadow-ink/10", position === "popper" && "data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1", className)}
         {...props}
       >
         <SelectPrimitive.Viewport className={cn("p-0.5", position === "popper" && "min-w-[var(--radix-select-trigger-width)]")}>
