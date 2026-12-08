@@ -1,6 +1,7 @@
 # Task 35 pilot rehearsal
 
-Run this checklist with synthetic data on a disposable local workspace. Start
+Run this checklist with synthetic data on a disposable local workspace or on
+the designated synthetic staging site after checking staging readiness. Start
 with a test sign-in that has no organization, catalogue, or transaction history.
 Use the app to enter the records. One person operates the workspace and one
 person records timings and observations in a private worksheet. The operator

@@ -139,8 +139,10 @@ Hosted public navigation/development sign-in is separate from full business
 workflow evidence in CI. The 18 November B2 account check found notification
 addresses enabled, while custom cap editing requires a credit card; no provider
 quota/spending email was found. On 8 December Kabul, the founder closed the
-Task 35 tracking issues and directed local synthetic work to continue. Hosted
-backup freshness and provider alert receipt remain unverified.
+Task 35 tracking issues and directed local synthetic work to continue. The
+[Task 35 handoff](handoffs/35-pilot-rehearsal.md#hosted-rehearsal-on-8-december-2026-kabul)
+records the later hosted rehearsal, live backup freshness, and receipt of a Neon
+compute quota alert.
 Paid setup, production recovery and real-business use remain unauthorized.
 Earlier [PR #62](https://github.com/atlas700/goldenbase/pull/62) remains merged.
 
@@ -229,10 +231,10 @@ or interview transcripts.
 | G4 database | Accepted: [ADR 0013](adr/0013-local-postgresql-foundation.md) approves local PostgreSQL and reviewed migrations; [ADR 0014](adr/0014-clerk-organizations-local-business-roles.md), 25 October, replaces local membership ownership with verified Clerk membership and a local organization mapping | Technical lead/founder | G1 is accepted; task-specific schema checks and other G4 gates remain required |
 | G4 mutation boundary | Accepted: [ADR 0015](adr/0015-server-action-mutation-boundary.md), 26 October; native Server Actions with the [mutation contract](api-conventions.md#mutation-contract) and a narrow first-organization bootstrap exception | Technical lead/founder | Boundary decision resolved; each mutation still needs its task's authorization and recovery checks |
 | G4 permissions | Accepted: [ADR 0016](adr/0016-local-business-authorization.md); Task 10 implements fixed roles, membership-bound grants, and server guards. Task 25 implements ADR 0019's owner-only rounding-reduction permission | Technical lead/founder | Policy and foundation resolved; each new workflow still needs its own permission and resource-ownership checks |
-| G4 deployment | Partially resolved: the [18 November handoff](handoffs/34-isolated-staging-recovery.md) records Free synthetic recovery, restricted roles, guarded Netlify cutover, hosted health, a successful current-main backup and its dated freshness check. The founder closed Task 34 tracking on 18 November; this did not pass provider notification delivery, custom B2 cap editing, elapsed retention or production acceptance. Paid production provider/region/destination, separate costs, spending controls and scheduling/authenticated hosted recovery acceptance remain deferred/open under [ADR 0018](adr/0018-managed-pilot-hosting.md). The USD 60/month ceiling and 30-day/one-hour/four-hour real-pilot targets are unchanged | Founder | Local synthetic preparation may proceed. Hosted rehearsal still requires staging acceptance. Production and other pilot-release gates still block real business use |
+| G4 deployment | Partially resolved: the [18 November handoff](handoffs/34-isolated-staging-recovery.md) records Free synthetic recovery and the guarded Netlify cutover. The [8 December handoff](handoffs/35-pilot-rehearsal.md#hosted-rehearsal-on-8-december-2026-kabul) records current-main backup and freshness evidence, Neon quota alert receipt, and the hosted synthetic workflow. Custom B2 cap editing, elapsed retention, and production acceptance remain open under [ADR 0018](adr/0018-managed-pilot-hosting.md), including production provider/region/destination, costs, spending controls, scheduling, and authenticated hosted recovery. The USD 60/month ceiling and 30-day/one-hour/four-hour real-pilot targets are unchanged | Founder | Local and hosted synthetic rehearsals passed. Production and other pilot-release gates still block real business use |
 
 **Task 34 status:** founder-closed for synthetic task tracking; its remaining
-operational gates are still open. **Task 35 local rehearsal passed.**
+operational gates are still open. **Task 35 local and hosted synthetic rehearsals passed.**
 The founder closed tracking issues #64–#68 on 8 December Kabul.
 Recheck backup freshness when resuming hosted operations.
 Paid production setup remains deferred; its recovery, scheduling, costs and
@@ -370,8 +372,8 @@ The scope column also constrains the detailed task descriptions below.
 | 31 | Complete | Shared request limits for authentication and mutations, safe rejection and retry/idempotency verification; see [handoff](handoffs/31-abuse-controls.md) |
 | 32 | Complete | Critical invariant register, guarded integration discovery, repeat runs and bounded request retry hints; see [handoff](handoffs/32-pilot-test-coverage.md) |
 | 33 | Complete; PR merged | One real-auth purchase-to-payment workflow, receipt replay and isolated teardown; see [handoff](handoffs/33-pilot-browser-workflow.md) and PR #54 |
-| 34 | Founder-closed; operational gates remain open | Founder closed synthetic-staging task tracking on 18 November. Provider notification delivery, custom B2 cap editing and production recovery/retention gates remain unpassed; see [handoff](handoffs/34-isolated-staging-recovery.md) |
-| 35 | Pilot required; local rehearsal verified | [Onboarding, support, and measurement runbook](pilot-rehearsal.md) and [handoff](handoffs/35-pilot-rehearsal.md). Hosted readiness and real-business use remain gated |
+| 34 | Founder-closed; operational gates remain open | Founder closed synthetic-staging task tracking on 18 November. Custom B2 cap editing and production recovery and retention gates remain open. See the [staging handoff](handoffs/34-isolated-staging-recovery.md) |
+| 35 | Local and hosted synthetic rehearsals verified | [Onboarding, support, and measurement runbook](pilot-rehearsal.md) and [handoff](handoffs/35-pilot-rehearsal.md). Real-business use remains gated |
 
 ### Foundation
 
@@ -1091,12 +1093,10 @@ recovery targets. Record end-to-end sign-in in the deployed environment.
 restore evidence date.
 
 Track free-staging acceptance separately from deferred production acceptance.
-The [current staging handoff](handoffs/34-isolated-staging-recovery.md)
-records the founder-directed 18 November task closure and the remaining provider
-control/receipt checks. The status closure does not make those checks pass or
-waive the production recovery, retention, cost and alert requirements.
-Task 35 local preparation proceeds under the 8 December direction. Hosted
-rehearsal remains gated by staging acceptance. Paid setup and real-business
+The [Task 34 staging handoff](handoffs/34-isolated-staging-recovery.md) records the
+founder-directed 18 November task closure. The [Task 35 handoff](handoffs/35-pilot-rehearsal.md)
+records the 8 December staging checks and hosted rehearsal. Production recovery,
+retention, cost, and alert requirements remain open. Paid setup and real-business
 pilot access remain deferred.
 
 #### 35 — Pilot onboarding, support, and measurement

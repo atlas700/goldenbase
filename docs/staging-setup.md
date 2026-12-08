@@ -1,23 +1,25 @@
 # Connect the temporary test environment
 
-Prepared 9 November; updated 18 November 2026. The founder-owned Netlify/Neon test
+Prepared 9 November and updated 8 December 2026. The founder-owned Netlify/Neon test
 environment is connected at https://bazardaftar.netlify.app. See the dated
 [isolated recovery handoff](handoffs/34-isolated-staging-recovery.md) for evidence
 and remaining acceptance. Follow [ADR 0018](adr/0018-managed-pilot-hosting.md): synthetic records
 only, founder-owned accounts, no paid upgrade. Task 34 tracking was closed by
 founder direction. On 8 December Kabul, the founder closed the Task 35 tracking
 issues and directed [local synthetic rehearsal](pilot-rehearsal.md) to proceed.
-Hosted staging acceptance and G4 deployment remain open.
+The [Task 35 handoff](handoffs/35-pilot-rehearsal.md#hosted-rehearsal-on-8-december-2026-kabul)
+records the later verified hosted rehearsal. Production G4 deployment remains open.
 
 The current target is the independent Free synthetic project restored from the
 15 November 10:50:55 UTC archive, not an existing production-named branch. The
 restricted pooled runtime and direct read-only backup credentials are separate
 from the restore owner. Main's cleared-cache deploy, `/health` 200 and freshness
 UP were recorded on 16 November UTC. A 17 November current-main backup and
-freshness check also passed. Reverify a current-main backup and provider quota
-or spending alert delivery before hosted rehearsal.
-Hosted public navigation/development sign-in and the full disposable CI workflow
-are separate evidence. Do not repeat provisioning or overwrite an existing DB.
+freshness check also passed. On 8 December the current-main backup, live freshness
+marker, and provider quota email were checked before the hosted rehearsal.
+Reverify freshness when resuming hosted operations. The disposable CI workflow
+and the hosted purchase-to-payment run provide separate evidence.
+Do not repeat provisioning or overwrite an existing DB.
 
 ## Connect accounts and configure the app
 
