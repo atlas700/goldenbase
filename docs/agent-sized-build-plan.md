@@ -233,13 +233,12 @@ or interview transcripts.
 | G4 permissions | Accepted: [ADR 0016](adr/0016-local-business-authorization.md); Task 10 implements fixed roles, membership-bound grants, and server guards. Task 25 implements ADR 0019's owner-only rounding-reduction permission | Technical lead/founder | Policy and foundation resolved; each new workflow still needs its own permission and resource-ownership checks |
 | G4 deployment | Partially resolved: the [18 November handoff](handoffs/34-isolated-staging-recovery.md) records Free synthetic recovery and the guarded Netlify cutover. The [8 December handoff](handoffs/35-pilot-rehearsal.md#hosted-rehearsal-on-8-december-2026-kabul) records current-main backup and freshness evidence, Neon quota alert receipt, and the hosted synthetic workflow. Custom B2 cap editing, elapsed retention, and production acceptance remain open under [ADR 0018](adr/0018-managed-pilot-hosting.md), including production provider/region/destination, costs, spending controls, scheduling, and authenticated hosted recovery. The USD 60/month ceiling and 30-day/one-hour/four-hour real-pilot targets are unchanged | Founder | Local and hosted synthetic rehearsals passed. Production and other pilot-release gates still block real business use |
 
-**Task 34 status:** founder-closed for synthetic task tracking; its remaining
-operational gates are still open. **Task 35 local and hosted synthetic rehearsals passed.**
-The founder closed tracking issues #64–#68 on 8 December Kabul.
-Recheck backup freshness when resuming hosted operations.
-Paid production setup remains deferred; its recovery, scheduling, costs and
-retention evidence remain G4 release gates before real business use. Neither the
-administrative closure nor Task 35's internal dry run authorizes pilot access.
+**Task 34 status:** founder-closed for synthetic task tracking, with operational
+gates open. **Task 35 free-plan scope is complete.** The local and hosted
+synthetic rehearsals passed. The founder closed tracking issues #64–#68 and
+deferred paid production on 8 December Kabul. Recheck backup freshness when
+resuming hosted operations. Production recovery, scheduling, cost controls,
+and retention evidence remain G4 release gates before real-business use.
 Tasks 30–33 are implemented; their delivery and CI states are recorded above.
 Task 29 reports and CSV exports remain deferred until pilot evidence requires them.
 Tasks 23–24 sales remain deferred under ADR 0003.
@@ -373,7 +372,7 @@ The scope column also constrains the detailed task descriptions below.
 | 32 | Complete | Critical invariant register, guarded integration discovery, repeat runs and bounded request retry hints; see [handoff](handoffs/32-pilot-test-coverage.md) |
 | 33 | Complete; PR merged | One real-auth purchase-to-payment workflow, receipt replay and isolated teardown; see [handoff](handoffs/33-pilot-browser-workflow.md) and PR #54 |
 | 34 | Founder-closed; operational gates remain open | Founder closed synthetic-staging task tracking on 18 November. Custom B2 cap editing and production recovery and retention gates remain open. See the [staging handoff](handoffs/34-isolated-staging-recovery.md) |
-| 35 | Local and hosted synthetic rehearsals verified | [Onboarding, support, and measurement runbook](pilot-rehearsal.md) and [handoff](handoffs/35-pilot-rehearsal.md). Real-business use remains gated |
+| 35 | Free-plan scope complete; production deferred | Local and hosted synthetic rehearsals passed. See the [runbook](pilot-rehearsal.md) and [handoff](handoffs/35-pilot-rehearsal.md). Real-business use remains gated |
 
 ### Foundation
 

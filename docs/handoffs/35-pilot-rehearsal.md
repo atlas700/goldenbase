@@ -57,17 +57,24 @@ evidence. Application checks were skipped for the documentation-only changes.
 
 ## Remaining readiness
 
-One facilitator operated and observed the synthetic rehearsal. Confirm an active
-private support channel and its coverage before inviting a real business. The
-next milestone is production acceptance under the
-[build plan](../agent-sized-build-plan.md#current-gate-status). Production recovery,
-elapsed retention, B2 cap changes, and real-business consent and use still
-require their own evidence.
+On 8 December 2026 Kabul, the founder deferred paid production. Task 35's
+free-plan scope is complete with the local and hosted synthetic rehearsals
+above. Staging remains available for synthetic records.
 
-The founder authorized production planning and configuration on 8 December.
-Paid purchases and business invitations require separate approval. The
-[production proposal](#production-proposal) records the candidate setup and
-the evidence to collect before launch.
+One facilitator operated and observed the synthetic rehearsal. The private
+support channel and its coverage, Pashto terminology review, and outgoing-stock
+trial with a Helmand operator remain open. Production recovery, scheduling,
+elapsed retention, B2 cap changes, and real-business consent and use still
+require evidence. The scheduled staging backup on
+[7 December](https://github.com/atlas700/goldenbase/actions/runs/47939740657)
+started more than nine hours before the 8 December run above. Proving the
+one-hour production recovery-point target still requires a scheduler trial.
+
+When the founder resumes production work, confirm costs and enforceable
+spending controls before provisioning. Paid purchases and business invitations
+require separate approval. The [production proposal](#production-proposal)
+records the candidate setup and the evidence to collect before launch. The
+[build plan](../agent-sized-build-plan.md#current-gate-status) tracks the release gates.
 
 ## Production proposal
 
