@@ -1,3 +1,4 @@
+import { getGT } from "gt-next/server";
 import type { Metadata } from "next";
 import { safeServerError } from "@/diagnostics/server";
 import { T } from "gt-next";
@@ -10,7 +11,10 @@ import { buttonVariants } from "@/components/ui/button";
 import { LocalePicker } from "@/app/_components/locale-picker";
 import { ThemeToggle } from "@/components/theme-toggle";
 
-export const metadata: Metadata = { title: "Staff access" };
+export async function generateMetadata(): Promise<Metadata> {
+  const gt = await getGT();
+  return { title: gt("Staff access") };
+}
 
 export default async function StaffAccessPage() {
   const { userId } = await requireSession();

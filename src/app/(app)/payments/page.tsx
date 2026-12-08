@@ -1,3 +1,4 @@
+import { getGT } from "gt-next/server";
 import type { Metadata } from "next";
 import { T } from "gt-next";
 import Link from "next/link";
@@ -7,9 +8,10 @@ import { PageHeader, Panel } from "@/components/workspace";
 import { getPaymentsWorkspace } from "@/db/supplier-payments";
 import { PaymentFilter } from "./_components/payment-filter";
 
-export const metadata: Metadata = {
-  title: "Payments",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const gt = await getGT();
+  return { title: gt("Payments") };
+}
 
 type Props = { searchParams?: Promise<Record<string, string | string[] | undefined>> };
 

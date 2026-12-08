@@ -1,3 +1,4 @@
+import { getGT } from "gt-next/server";
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -7,7 +8,10 @@ import { getPurchase } from "@/db/purchases";
 import { getReceiptUnits } from "@/db/receipts";
 import { ReceiptForm } from "../../_components/receipt-form";
 
-export const metadata: Metadata = { title: "Accept delivery" };
+export async function generateMetadata(): Promise<Metadata> {
+  const gt = await getGT();
+  return { title: gt("Accept delivery") };
+}
 export default async function ReceivePurchasePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const purchase = await getPurchase(id);

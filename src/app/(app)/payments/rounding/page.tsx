@@ -1,3 +1,4 @@
+import { getGT } from "gt-next/server";
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -9,7 +10,10 @@ import { formatDecimal, parseNonNegativeDecimal } from "@/domain/decimal";
 import { localIdSchema } from "@/domain/validation";
 import { SettlementForm } from "../_components/settlement-form";
 
-export const metadata: Metadata = { title: "Approve rounding reduction" };
+export async function generateMetadata(): Promise<Metadata> {
+  const gt = await getGT();
+  return { title: gt("Approve rounding reduction") };
+}
 type Props = { searchParams?: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function RoundingPage({ searchParams }: Props = {}) {

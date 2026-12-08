@@ -4,6 +4,7 @@ const { getSession, redirect } = vi.hoisted(() => ({
   getSession: vi.fn(),
   redirect: vi.fn(),
 }));
+vi.mock("gt-next/server", () => ({ getGT: async () => (text: string) => text }));
 vi.mock("@/auth/server", () => ({ getSession }));
 vi.mock("@/auth/components", () => ({ SignIn: () => null }));
 vi.mock("next/navigation", () => ({ redirect }));

@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ getAdjustmentOptions: vi.fn(), recordAdjustment: vi.fn() }));
+vi.mock("gt-next/server", () => ({ getGT: async () => (text: string) => text }));
 vi.mock("@/db/inventory-adjustments", () => mocks);
 vi.mock("../adjustment-actions", () => mocks);
 vi.mock("gt-next", () => ({ T: ({ children }: { children: React.ReactNode }) => children, Var: ({ children }: { children: React.ReactNode }) => children, useGT: () => (text: string) => text, useLocaleDirection: () => "rtl" }));

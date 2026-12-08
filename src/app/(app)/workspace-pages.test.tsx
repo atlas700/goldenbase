@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ getWorkspaceSummary: vi.fn(), getTenantContext: vi.fn(), requireSession: vi.fn() }));
+vi.mock("gt-next/server", () => ({ getGT: async () => (text: string) => text }));
 vi.mock("@/db/workspace", () => mocks);
 vi.mock("@/db/tenant", () => mocks);
 vi.mock("@/auth/server", () => mocks);

@@ -1,3 +1,4 @@
+import { getGT } from "gt-next/server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { T } from "gt-next";
@@ -6,9 +7,10 @@ import { hasPermission } from "@/auth/permissions";
 import { ArrowUpRight, ContactRound, Package, Scale, Users, Building2, Warehouse } from "lucide-react";
 import { PageHeader, Panel } from "@/components/workspace";
 
-export const metadata: Metadata = {
-  title: "Settings",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const gt = await getGT();
+  return { title: gt("Settings") };
+}
 
 export default async function SettingsPage() {
   const { role } = await getWorkspaceSummary();

@@ -1,6 +1,6 @@
 "use client";
 
-import { T } from "gt-next";
+import { T, Var } from "gt-next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -136,7 +136,7 @@ export function OnboardingForm({ initialValues, resuming }: OnboardingFormProps)
         )}
         {state.status === "conflict" && <p role="alert" className="rounded-lg border border-border p-4 text-sm leading-6"><T>Setup already has saved details. Reload this page to continue with them.</T></p>}
         {state.status === "denied" && <p role="alert" className="rounded-lg border border-border p-4 text-sm leading-6"><T>We could not verify that you created this business and still belong to it. Contact the business owner for help.</T></p>}
-        {state.status === "error" && <p role="alert" className="rounded-lg border border-border p-4 text-sm leading-6"><T>Setup could not finish. Please retry with the same details. Reference: {state.correlationId}</T></p>}
+        {state.status === "error" && <p role="alert" className="rounded-lg border border-border p-4 text-sm leading-6"><T>Setup could not finish. Please retry with the same details. Reference: <Var><bdi dir="ltr">{state.correlationId}</bdi></Var></T></p>}
       </div>
       <Button type="submit" disabled={pending} className="w-full">
         {pending ? <T>Setting up business…</T> : resuming ? <T>Continue setup</T> : <T>Create business</T>}

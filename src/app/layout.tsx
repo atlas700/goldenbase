@@ -2,8 +2,9 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Geist, Geist_Mono, Noto_Sans_Arabic } from "next/font/google";
 import { GTProvider } from "gt-next";
-import { getLocale, getLocaleDirection } from "gt-next/server";
+import { getGT, getLocale, getLocaleDirection } from "gt-next/server";
 import { AuthProvider } from "@/auth/components";
+import { clerkPashto } from "@/auth/clerk-pashto";
 import { themeScript } from "@/lib/theme";
 import "@/env";
 import "./globals.css";
@@ -24,13 +25,16 @@ const pashto = Noto_Sans_Arabic({
   preload: false,
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "GoldenBase",
-    template: "%s | GoldenBase",
-  },
-  description: "A Pashto-first workspace for grain and mixed-goods wholesalers.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const gt = await getGT();
+  return {
+    title: {
+      default: "GoldenBase",
+      template: "%s | GoldenBase",
+    },
+    description: gt("A Pashto-first workspace for grain and mixed-goods wholesalers."),
+  };
+}
 
 export const viewport: Viewport = {
   colorScheme: "light dark",
@@ -58,7 +62,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             signInUrl="/sign-in"
             signInFallbackRedirectUrl="/dashboard"
             afterSignOutUrl="/"
-            localization={{ signIn: { start: { title: "Sign in to GoldenBase" } } }}
+            localization={locale === "ps-AF" ? clerkPashto : { signIn: { start: { title: "Sign in to GoldenBase" } } }}
           >
             {children}
           </AuthProvider>

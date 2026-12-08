@@ -1,10 +1,14 @@
+import { getGT } from "gt-next/server";
 import type { Metadata } from "next";
 import { T } from "gt-next";
 import { getWarehouseWorkspace } from "@/db/warehouses";
 import { BackLink, PageHeader, Panel, StatusBadge } from "@/components/workspace";
 import { WarehouseForm } from "./_components/warehouse-form";
 
-export const metadata: Metadata = { title: "Warehouse" };
+export async function generateMetadata(): Promise<Metadata> {
+  const gt = await getGT();
+  return { title: gt("Warehouse") };
+}
 
 export default async function WarehousePage() {
   const { organizationId, warehouse, canManage } = await getWarehouseWorkspace();

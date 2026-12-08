@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { InventoryWorkspace } from "@/db/inventory";
 
 const mocks = vi.hoisted(() => ({ getInventoryWorkspace: vi.fn(), requirePermission: vi.fn() }));
+vi.mock("gt-next/server", () => ({ getGT: async () => (text: string) => text }));
 vi.mock("@/db/inventory", () => mocks);
 vi.mock("@/db/authorization", () => mocks);
 vi.mock("gt-next", () => ({ T: ({ children }: { children: React.ReactNode }) => children }));

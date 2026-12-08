@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ getDashboard: vi.fn() }));
+vi.mock("gt-next/server", () => ({ getGT: async () => (text: string) => text }));
 vi.mock("@/db/dashboard", () => mocks);
 vi.mock("gt-next", () => ({ T: ({ children }: { children: ReactNode }) => children }));
 import DashboardPage from "./page";

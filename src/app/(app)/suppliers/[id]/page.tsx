@@ -1,3 +1,4 @@
+import { getGT } from "gt-next/server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { T } from "gt-next";
@@ -7,7 +8,10 @@ import { getSupplier, getSuppliersWorkspace } from "@/db/suppliers";
 import { SupplierForm } from "../_components/supplier-form";
 import { SupplierType } from "../_components/supplier-type";
 
-export const metadata: Metadata = { title: "Supplier details" };
+export async function generateMetadata(): Promise<Metadata> {
+  const gt = await getGT();
+  return { title: gt("Supplier details") };
+}
 
 export default async function SupplierPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

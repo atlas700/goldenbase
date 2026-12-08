@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CatalogState } from "@/db/catalog";
 
 const mocks = vi.hoisted(() => ({ getCatalogWorkspace: vi.fn(), getProducts: vi.fn(), getProduct: vi.fn(), getState: vi.fn<() => CatalogState>(), pending: false }));
+vi.mock("gt-next/server", () => ({ getGT: async () => (text: string) => text }));
 vi.mock("@/db/catalog", () => mocks);
 vi.mock("./actions", () => ({ updateProduct: vi.fn() }));
 vi.mock("gt-next", () => ({ useLocaleDirection: () => "ltr", useGT: () => (text: string) => text, T: ({ children }: { children: ReactNode }) => children, Var: ({ children }: { children: ReactNode }) => children }));

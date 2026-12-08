@@ -1,3 +1,4 @@
+import { getGT } from "gt-next/server";
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -7,7 +8,10 @@ import { BackLink, PageHeader, Panel } from "@/components/workspace";
 import { getAdjustmentOptions } from "@/db/inventory-adjustments";
 import { AdjustmentForm } from "./_components/adjustment-form";
 
-export const metadata: Metadata = { title: "Stock adjustment" };
+export async function generateMetadata(): Promise<Metadata> {
+  const gt = await getGT();
+  return { title: gt("Stock adjustment") };
+}
 
 export default async function AdjustmentPage() {
   const options = await getAdjustmentOptions();

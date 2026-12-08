@@ -2,11 +2,14 @@ import { NextRequest } from "next/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 vi.mock("@/env", () => ({ env: { appOrigin: "https://example.test", clerkSecretKey: "test-only-private-key" } }));
-vi.mock("@/request-limits/client", () => ({ consumeRequestLimit: async () => ({ allowed: true, retryAfterSeconds: 60 }) }));
+const { limit } = vi.hoisted(() => ({
+  limit: vi.fn(async () => ({ allowed: true, retryAfterSeconds: 60 })),
+}));
+vi.mock("@/request-limits/client", () => ({ consumeRequestLimit: limit }));
 vi.mock("@clerk/nextjs/server", () => ({ clerkMiddleware: (handler: (auth: unknown, request: NextRequest) => unknown) => (request: NextRequest) => handler(async () => ({ userId: "user_verified" }), request) }));
 import { authMiddleware } from "./middleware";
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => { limit.mockClear(); vi.restoreAllMocks(); });
 describe("request correlation through locale middleware", () => {
   it("overwrites an incoming reference and forwards a fresh ID with auth, locale and body intact", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -22,5 +25,19 @@ describe("request correlation through locale middleware", () => {
     expect(response.headers.get("cookie")).toBeNull();
     expect(await request.text()).toBe("quantity=1");
     expect(log).not.toHaveBeenCalled();
+  });
+});
+
+it("localizes an authentication rate limit for the selected Pashto locale", async () => {
+  limit.mockResolvedValueOnce({ allowed: false, retryAfterSeconds: 60 });
+  const request = new NextRequest("https://example.test/sign-in", {
+    headers: { cookie: "generaltranslation.locale=ps-AF" },
+  });
+  const response = await Reflect.apply(authMiddleware, undefined, [request]);
+  expect(response.status).toBe(429);
+  expect(response.headers.get("retry-after")).toBe("60");
+  expect(await response.json()).toMatchObject({
+    error: "غوښتنې ډېرې شوې. لږ تم شئ او بیا هڅه وکړئ.",
+    retryAfterSeconds: 60,
   });
 });

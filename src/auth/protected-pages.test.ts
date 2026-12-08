@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const { requirePermission } = vi.hoisted(() => ({ requirePermission: vi.fn() }));
+vi.mock("gt-next/server", () => ({ getGT: async () => (text: string) => text }));
 vi.mock("@/db/authorization", () => ({ requirePermission }));
 vi.mock("gt-next", () => ({ T: ({ children }: { children: unknown }) => children }));
 vi.mock("@/db/dashboard", () => ({ getDashboard: async () => {

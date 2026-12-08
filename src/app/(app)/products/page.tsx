@@ -1,3 +1,4 @@
+import { getGT } from "gt-next/server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { T } from "gt-next";
@@ -9,7 +10,10 @@ import { PageHeader, Panel, StatusBadge } from "@/components/workspace";
 import { getCatalogWorkspace, getProducts } from "@/db/catalog";
 import { ProductForm } from "./_components/product-form";
 
-export const metadata: Metadata = { title: "Products" };
+export async function generateMetadata(): Promise<Metadata> {
+  const gt = await getGT();
+  return { title: gt("Products") };
+}
 
 export default async function ProductsPage() {
   const [workspace, products] = await Promise.all([getCatalogWorkspace(), getProducts()]);

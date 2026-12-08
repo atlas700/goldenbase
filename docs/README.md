@@ -24,6 +24,7 @@ need founder or pilot evidence are labelled **Open**.
 - [Task 04 handoff](handoffs/04-application-shell.md)
 - [Task 05 handoff](handoffs/05-localization-and-rtl.md)
 - [Task 05 CI fix handoff](handoffs/05-localization-and-rtl-ci-fix.md)
+- [Full Pashto wording handoff](handoffs/pashto-wording.md)
 - [Task 06 handoff](handoffs/06-authentication.md)
 - [Task 07 handoff](handoffs/07-database-foundation.md)
 - [Task 08 handoff](handoffs/08-clerk-organizations.md)

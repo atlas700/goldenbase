@@ -1,6 +1,6 @@
 "use client";
 
-import { T, useGT } from "gt-next";
+import { T, Var, useGT } from "gt-next";
 import { useActionState, useId, useState } from "react";
 import { updateCatalog } from "../actions";
 import { Button } from "@/components/ui/button";
@@ -60,7 +60,7 @@ export function CatalogForm(props: CatalogFormProps) {
       {state.status === "invalid" && <p role="alert"><T>Use a name of 1–80 characters and a positive weight with at most three decimal places. Use a dot as the decimal separator.</T></p>}
       {state.status === "duplicate" && <p role="alert"><T>This name is already used in this business, including inactive entries. Choose another name.</T></p>}
       {state.status === "conflict" && <p role="alert"><T>This entry is unavailable or inactive. Reload the list before trying again.</T></p>}
-      {state.status === "error" && <p role="alert"><T>The change could not be confirmed. Reload the list before retrying. Reference: {state.correlationId}</T></p>}
+      {state.status === "error" && <p role="alert"><T>The change could not be confirmed. Reload the list before retrying. Reference: <Var><bdi dir="ltr">{state.correlationId}</bdi></Var></T></p>}
     </div>
   </form>;
 }

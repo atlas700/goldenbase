@@ -7,6 +7,7 @@ import { REQUEST_LIMIT_PATH, type RequestLimitScope } from "@/request-limits/pro
 import { REQUEST_ID_HEADER } from "@/diagnostics/failure";
 import { logFailure } from "@/diagnostics/server";
 import { env } from "@/env";
+import { localeCookieName } from "@/lib/locale";
 
 const localeMiddleware = createNextMiddleware({ localeRouting: false });
 
@@ -20,17 +21,18 @@ function authenticationRequest(request: NextRequest) {
     || ((path === "/__clerk" || path.startsWith("/__clerk/")) && unsafe(request.method));
 }
 
-async function limitRequest(scope: RequestLimitScope, identity: string, requestId: string) {
+async function limitRequest(scope: RequestLimitScope, identity: string, requestId: string, request: NextRequest) {
+  const pashto = request.cookies.get(localeCookieName)?.value === "ps-AF";
   try {
     const key = createHmac("sha256", env.clerkSecretKey).update(JSON.stringify(["request-limits-v1", identity])).digest("hex");
     const decision = await consumeRequestLimit(scope, key);
     if (decision.allowed) return;
-    return NextResponse.json({ error: "Too many requests. Wait and try again.", retryAfterSeconds: decision.retryAfterSeconds, correlationId: requestId }, {
+    return NextResponse.json({ error: pashto ? "غوښتنې ډېرې شوې. لږ تم شئ او بیا هڅه وکړئ." : "Too many requests. Wait and try again.", retryAfterSeconds: decision.retryAfterSeconds, correlationId: requestId }, {
       status: 429, headers: { "retry-after": String(decision.retryAfterSeconds), "cache-control": "no-store", [REQUEST_ID_HEADER]: requestId },
     });
   } catch (error) {
     logFailure("request_limit_failed", scope, error, { requestId });
-    return NextResponse.json({ error: "Service temporarily unavailable. Wait and try again.", retryAfterSeconds: 5, correlationId: requestId }, {
+    return NextResponse.json({ error: pashto ? "خدمت اوس مهال د لاسرسي وړ نه دی. لږ تم شئ او بیا هڅه وکړئ." : "Service temporarily unavailable. Wait and try again.", retryAfterSeconds: 5, correlationId: requestId }, {
       status: 503, headers: { "retry-after": "5", "cache-control": "no-store", [REQUEST_ID_HEADER]: requestId },
     });
   }
@@ -41,7 +43,7 @@ const withClerk = clerkMiddleware(
     const requestId = request.headers.get(REQUEST_ID_HEADER) ?? randomUUID();
     if (unsafe(request.method)) {
       const { userId } = await auth();
-      const blocked = await limitRequest(userId ? "mutation" : "anonymous", userId ?? "anonymous", requestId);
+      const blocked = await limitRequest(userId ? "mutation" : "anonymous", userId ?? "anonymous", requestId, request);
       if (blocked) return blocked;
     }
     // GT forwards these headers with NextResponse's request-header override.
@@ -63,7 +65,7 @@ export async function authMiddleware(request: NextRequest, event: NextFetchEvent
   // Clerk may return its Frontend API proxy before invoking our callback.
   if (authenticationRequest(request)) {
     // shortcut: anonymous clients share a bucket until the deployed adapter supplies a verified client IP.
-    const blocked = await limitRequest("authentication", "anonymous", requestId);
+    const blocked = await limitRequest("authentication", "anonymous", requestId, request);
     if (blocked) return blocked;
   }
   return withClerk(request, event);

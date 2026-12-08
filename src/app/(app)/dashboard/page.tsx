@@ -1,3 +1,4 @@
+import { getGT } from "gt-next/server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { T } from "gt-next";
@@ -6,7 +7,10 @@ import { Button } from "@/components/ui/button";
 import { PageHeader, Panel } from "@/components/workspace";
 import { getDashboard, type DashboardTransaction } from "@/db/dashboard";
 
-export const metadata: Metadata = { title: "Dashboard" };
+export async function generateMetadata(): Promise<Metadata> {
+  const gt = await getGT();
+  return { title: gt("Dashboard") };
+}
 
 function transactionLink(entry: DashboardTransaction) {
   if (entry.kind === "purchase" || entry.kind === "receipt") return `/purchases/${entry.purchaseId}${entry.kind === "receipt" ? `#receipt-${entry.id}` : ""}`;
@@ -70,7 +74,7 @@ export default async function DashboardPage() {
             <div className="min-w-0 [overflow-wrap:anywhere]"><Link href={transactionLink(entry)} className="inline-flex min-h-11 max-w-full items-center font-medium hover:text-primary hover:underline"><bdi dir="auto">{entry.name}</bdi></Link>
               <p className="text-sm text-ink-muted">{entry.kind === "purchase" ? <T>Purchase created</T> : entry.kind === "receipt" ? <T>Receipt accepted</T> : entry.kind === "payment" ? <T>Supplier payment</T> : entry.kind === "reduction" ? <T>Cash rounding reduction</T> : <T>Stock adjustment</T>}</p>
               <time dateTime={entry.postedAt} className="text-xs leading-5 text-ink-muted"><bdi dir="ltr">{entry.postedAt.replace("T", " ").slice(0, 19)} UTC</bdi></time></div>
-            <p className="min-w-0 text-end font-medium sm:max-w-48 sm:pt-3"><ExactNumber value={entry.amount} currency={entry.currency ?? undefined} />{entry.kind === "adjustment" && <span className="text-sm font-normal text-ink-muted"> kg</span>}</p>
+            <p className="min-w-0 text-end font-medium sm:max-w-48 sm:pt-3"><ExactNumber value={entry.amount} currency={entry.currency ?? undefined} />{entry.kind === "adjustment" && <span className="text-sm font-normal text-ink-muted"> <T>kg</T></span>}</p>
           </li>)}</ol>}
       </Panel>
     </div>

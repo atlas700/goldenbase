@@ -1,3 +1,4 @@
+import { getGT } from "gt-next/server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { T } from "gt-next";
@@ -6,7 +7,10 @@ import { Button } from "@/components/ui/button";
 import { BackLink, PageHeader, Panel } from "@/components/workspace";
 import { getSupplierAccount } from "@/db/supplier-statements";
 
-export const metadata: Metadata = { title: "Supplier statement" };
+export async function generateMetadata(): Promise<Metadata> {
+  const gt = await getGT();
+  return { title: gt("Supplier statement") };
+}
 type Props = { params: Promise<{ id: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function StatementPage({ params, searchParams }: Props) {

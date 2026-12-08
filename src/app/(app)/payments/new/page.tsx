@@ -1,3 +1,4 @@
+import { getGT } from "gt-next/server";
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -8,7 +9,10 @@ import { getPaymentsWorkspace } from "@/db/supplier-payments";
 import { PaymentFilter } from "../_components/payment-filter";
 import { SettlementForm } from "../_components/settlement-form";
 
-export const metadata: Metadata = { title: "Record supplier payment" };
+export async function generateMetadata(): Promise<Metadata> {
+  const gt = await getGT();
+  return { title: gt("Record supplier payment") };
+}
 type Props = { searchParams?: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function NewPaymentPage({ searchParams }: Props = {}) {
