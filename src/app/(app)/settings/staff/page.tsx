@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { T } from "gt-next";
+import { T, Var } from "gt-next";
 import { getGT } from "gt-next/server";
 import { businessRoles, type BusinessRole } from "@/auth/permissions";
 import { getStaffWorkspace } from "@/db/staff";
@@ -13,7 +13,10 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Field, FieldLabel } from "@/components/ui/field";
 
-export const metadata: Metadata = { title: "Staff" };
+export async function generateMetadata(): Promise<Metadata> {
+  const gt = await getGT();
+  return { title: gt("Staff") };
+}
 
 const roleLabels: Record<BusinessRole, ReactNode> = {
   owner: <T>Owner</T>, admin: <T>Admin</T>, manager: <T>Manager</T>, warehouse: <T>Warehouse</T>,
@@ -82,7 +85,7 @@ export default async function StaffPage() {
         <ul className="space-y-4">{invitations.map((invitation) => (
           <li key={invitation.id} className="space-y-3 border-t border-border py-4">
             <p className="break-all" dir="auto">{invitation.emailAddress}</p>
-            <p><T>Expires: <time dateTime={invitation.expiresAt}>{invitation.expiresAt.slice(0, 10)} UTC</time></T></p>
+            <p><T>Expires: <Var><time dir="ltr" dateTime={invitation.expiresAt}>{invitation.expiresAt.slice(0, 10)} UTC</time></Var></T></p>
             <StaffForm>
               <input type="hidden" name="operation" value="revoke" />
               <input type="hidden" name="invitationId" value={invitation.id} />

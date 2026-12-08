@@ -1,3 +1,4 @@
+import { getGT } from "gt-next/server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { T } from "gt-next";
@@ -10,9 +11,10 @@ import { getPurchasesWorkspace } from "@/db/purchases";
 import { PurchaseNumber } from "./_components/purchase-number";
 import { PurchaseStatus } from "./_components/purchase-status";
 
-export const metadata: Metadata = {
-  title: "Purchases",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const gt = await getGT();
+  return { title: gt("Purchases") };
+}
 
 export default async function PurchasesPage() {
   const { purchases, canManage } = await getPurchasesWorkspace();

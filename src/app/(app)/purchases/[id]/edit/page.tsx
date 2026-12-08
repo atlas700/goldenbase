@@ -1,3 +1,4 @@
+import { getGT } from "gt-next/server";
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -7,7 +8,10 @@ import { requirePermission } from "@/db/authorization";
 import { getPurchase, getPurchasesWorkspace } from "@/db/purchases";
 import { PurchaseForm } from "../../_components/purchase-form";
 
-export const metadata: Metadata = { title: "Edit purchase draft" };
+export async function generateMetadata(): Promise<Metadata> {
+  const gt = await getGT();
+  return { title: gt("Edit purchase draft") };
+}
 export default async function EditPurchasePage({ params }: { params: Promise<{ id: string }> }) {
   await requirePermission("purchases.manage");
   const { id } = await params;

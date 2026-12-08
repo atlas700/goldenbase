@@ -1,3 +1,4 @@
+import { getGT } from "gt-next/server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { T } from "gt-next";
@@ -8,9 +9,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRow
 import { PageHeader, Panel } from "@/components/workspace";
 import { getInventoryWorkspace } from "@/db/inventory";
 
-export const metadata: Metadata = {
-  title: "Inventory",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const gt = await getGT();
+  return { title: gt("Inventory") };
+}
 
 function historyLink(productId?: string, after?: string) {
   const query = new URLSearchParams();

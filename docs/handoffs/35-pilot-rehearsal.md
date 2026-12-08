@@ -129,9 +129,10 @@ account region and bucket privately before configuring backup writes.
 ## Operator acceptance
 
 Before the invitation, the founder confirms who monitors the private support
-channel and when, verifies a test request and escalation, and completes the
-[Pashto review](../adr/0011-validate-purchase-receipt-terminology.md) with a Helmand
-operator. Keep contact details and review evidence in private pilot records.
+channel and when and verifies a test request and escalation. Use the
+[founder-approved Pashto wording](../adr/0011-validate-purchase-receipt-terminology.md#amendment--pashto-wording-approval-8-december-2026)
+when running through the workflow with the operator. Keep contact details and
+review evidence in private pilot records.
 
 For outgoing stock, trial a private dispatch tally against physical counts.
 For each product and warehouse, start at a cutoff where the physical count

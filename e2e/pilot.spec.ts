@@ -66,4 +66,21 @@ test("authenticate, receive once, and pay a supplier without changing stock", as
   expect(balances.rows).toEqual([{ debt: "40.00", paid: "25.00" }]);
   await page.goto(`/inventory?productId=${pilot.productId}`);
   await expect(page.getByText("4.000", { exact: true })).toBeVisible();
+
+  await page.getByRole("combobox", { name: "Language" }).click();
+  await page.getByRole("option", { name: "پښتو (افغانستان)", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "ps-AF");
+  const pashtoPages = [
+    ["/dashboard", "لنډیز"],
+    ["/products", "توکي"],
+    ["/purchases/new", "د پېرود مسوده جوړه کړئ"],
+    ["/inventory/adjust", "د موجودۍ سمون ثبت کړئ"],
+    ["/payments", "عرضه کوونکو ته ورکړې"],
+    ["/settings/staff", "کارکوونکي او لاسرسی"],
+    ["/suppliers/" + pilot.supplierId + "/statement", "د عرضه کوونکي د حساب پاڼه"],
+  ];
+  for (const [route, heading] of pashtoPages) {
+    await page.goto(route);
+    await expect(page.getByRole("heading", { level: 1, name: heading, exact: true })).toBeVisible();
+  }
 });

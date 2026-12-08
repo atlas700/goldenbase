@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PurchaseState } from "@/db/purchases";
 
 const mocks = vi.hoisted(() => ({ getPurchasesWorkspace: vi.fn(), getPurchase: vi.fn(), getState: vi.fn<() => PurchaseState>(), pending: false }));
+vi.mock("gt-next/server", () => ({ getGT: async () => (text: string) => text }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/db/authorization", () => ({ requirePermission: vi.fn() }));
 vi.mock("@/db/purchases", () => mocks);

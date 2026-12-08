@@ -36,6 +36,27 @@ observed business can review the pilot labels before launch. The remaining label
 are not yet validated; record the actual review and its results before enabling
 them. See the [research record](../handoffs/pilot-research-evidence.md#units-and-terminology).
 
+## Amendment — Pashto wording approval (8 December 2026)
+
+The founder approved the terms below and directed completion of the Pashto
+wording across GoldenBase without requiring an operator interview for this
+translation work. The dispatch-tally trial, support acceptance, and
+real-business release gates retain their own evidence requirements.
+
+| Concept | Approved Pashto |
+| --- | --- |
+| Product | توکی |
+| Stock unit | د وزن واحد |
+| Supplier | عرضه کوونکی |
+| Purchase | پېرود |
+| Receipt of goods | د توکو ترلاسه کول |
+| Receipt variance | د فرمایش او ترلاسه شوو توکو د مقدار توپیر |
+| Stock balance | د توکو ثبت شوې موجودي |
+| Supplier payable | عرضه کوونکي ته د ورکړې وړ پیسې |
+| Supplier payment | عرضه کوونکي ته ورکړه |
+| Outstanding supplier balance | عرضه کوونکي ته پاتې پور |
+| Stock correction | د موجودۍ سمون |
+
 ## Links
 
 - [Launch localization](0001-launch-localization.md)

@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ getSupplierAccount: vi.fn() }));
+vi.mock("gt-next/server", () => ({ getGT: async () => (text: string) => text }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/db/supplier-statements", () => mocks);
 vi.mock("gt-next", () => ({ T: ({ children }: { children: React.ReactNode }) => children, Var: ({ children }: { children: React.ReactNode }) => children }));

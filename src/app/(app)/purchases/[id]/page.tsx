@@ -1,3 +1,4 @@
+import { getGT } from "gt-next/server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { T } from "gt-next";
@@ -9,7 +10,10 @@ import { PurchaseStatus } from "../_components/purchase-status";
 import { PurchaseLifecycle } from "../_components/purchase-lifecycle";
 import { ReceiptHistory } from "../_components/receipt-history";
 
-export const metadata: Metadata = { title: "Purchase details" };
+export async function generateMetadata(): Promise<Metadata> {
+  const gt = await getGT();
+  return { title: gt("Purchase details") };
+}
 export default async function PurchasePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const purchase = await getPurchase(id);

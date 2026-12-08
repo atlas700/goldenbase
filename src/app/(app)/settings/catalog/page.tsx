@@ -1,11 +1,15 @@
+import { getGT } from "gt-next/server";
 import type { Metadata } from "next";
-import { T } from "gt-next";
+import { T, Var } from "gt-next";
 import { getCatalogWorkspace } from "@/db/catalog";
 import { CatalogForm } from "./_components/catalog-form";
 import { Scale, Tags } from "lucide-react";
 import { BackLink, PageHeader, Panel, StatusBadge } from "@/components/workspace";
 
-export const metadata: Metadata = { title: "Units and categories" };
+export async function generateMetadata(): Promise<Metadata> {
+  const gt = await getGT();
+  return { title: gt("Units and categories") };
+}
 
 export default async function CatalogPage() {
   const { units, categories, canManage } = await getCatalogWorkspace();
@@ -25,7 +29,7 @@ export default async function CatalogPage() {
       {units.length === 0 && <p className="rounded-lg border border-border bg-surface p-4 text-sm text-ink-muted"><T>No weight units yet.</T></p>}
       <ul className="divide-y divide-border/70 rounded-lg border border-border bg-surface empty:hidden">{units.map((unit) => <li key={unit.id} className="space-y-3 px-5 py-5 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3"><div className="min-w-0"><h3 className="break-words text-sm font-semibold" dir="auto">{unit.name}</h3>
-        <p className="mt-1 text-sm text-ink-muted">{unit.kind === "bag" ? <T>Actual weight per bag</T> : <T><bdi dir="ltr">{unit.kilogramsPerUnit}</bdi> kg per unit</T>}</p></div><StatusBadge active={unit.isActive} /></div>
+        <p className="mt-1 text-sm text-ink-muted">{unit.kind === "bag" ? <T>Actual weight per bag</T> : <T><Var><bdi dir="ltr">{unit.kilogramsPerUnit}</bdi></Var> kg per unit</T>}</p></div><StatusBadge active={unit.isActive} /></div>
         {canManage && unit.isActive && <details className="border-t border-border/60 pt-2"><summary className="min-h-11 content-center text-sm font-medium text-primary"><T>Edit unit</T></summary><div className="py-3"><CatalogForm key={`${unit.name}-${unit.kind}-${unit.kilogramsPerUnit}`} entity="unit" entry={unit} /></div></details>}
       </li>)}</ul>
     </section>

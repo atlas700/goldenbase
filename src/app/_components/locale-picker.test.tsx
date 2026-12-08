@@ -8,7 +8,7 @@ vi.mock("gt-next", () => ({
   useGT: () => (value: string) => value,
   useLocaleDirection: () => locale.value === "ps-AF" ? "rtl" : "ltr",
   useLocaleSelector: () => ({ locale: locale.value, locales: locale.available, setLocale: locale.setLocale,
-    getLocaleProperties: (value: string) => ({ nativeNameWithRegionCode: value === "ps-AF" ? "پښتو (AF)" : "English (US)" }) }),
+    getLocaleProperties: (value: string) => ({ nativeNameWithRegionCode: value === "ps-AF" ? "Pashto (AF)" : "English (US)" }) }),
   // GT's built-in picker has a native select surface; this is the regression.
   LocaleSelector: () => <select aria-label="Language"><option>English (US)</option></select>,
 }));
@@ -22,7 +22,7 @@ describe("Radix language picker", () => {
     expect(html).toMatch(/<button[^>]*role="combobox"/);
     expect(html).toContain('aria-label="Language"');
     expect(html).toContain('data-slot="select-trigger"');
-    expect(html).toContain(value === "ps-AF" ? "پښتو (AF)" : "English (US)");
+    expect(html).toContain(value === "ps-AF" ? "پښتو (افغانستان)" : "English (US)");
     expect(html).toContain(`dir="${value === "ps-AF" ? "rtl" : "ltr"}"`);
     // Radix may render a hidden native select for form integration.
     expect(html).not.toMatch(/<select(?![^>]*aria-hidden="true")/);

@@ -7,8 +7,8 @@
 
 The pilot must support right-to-left content before operational screens are built.
 The founder selected General Translation for localization and selected Pashto as the
-initial non-English locale. Product terminology has not yet been validated, so the
-application must not publish machine-translated business terms.
+initial non-English locale. The original implementation used English fallback
+until business wording was approved.
 
 ## Decision
 
@@ -17,16 +17,15 @@ application must not publish machine-translated business terms.
 - Persist the selected locale through GT's cookie-based request handling without
   locale-prefixed routes.
 - Set the document `lang` and `dir` attributes from the active GT locale.
-- Keep GT runtime translation and remote translation caching disabled until validated
-  Pashto terminology from [ADR 0011](0011-validate-purchase-receipt-terminology.md)
-  and GT project credentials are available.
+- Load the checked-in Pashto catalog through the local GT loader. Keep GT runtime
+  translation and remote translation caching disabled. Use the approved wording
+  in [ADR 0011](0011-validate-purchase-receipt-terminology.md).
 
 ## Consequences
 
-- Pashto currently renders English fallback copy; this is an intentional placeholder,
-  not a Pashto translation.
-- New user-facing copy on localized pages must use GT translation components. Add the
-  General Translation CLI only when approved terminology is ready to generate files.
+- New app copy uses GT components or string functions, with a matching Pashto catalog
+  entry. Sign-in widget copy uses Clerk localization. The standalone error page
+  has local copy because the root providers may have failed.
 - Adding another locale requires a dated decision record and validated terminology.
 
 ## Links

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { safeServerError } from "@/diagnostics/server";
 import { T } from "gt-next";
-import { getLocale } from "gt-next/server";
+import { getGT, getLocale } from "gt-next/server";
 import { SignOut } from "@/auth/components";
 import { requireSession } from "@/auth/server";
 import { getOnboardingRequest } from "@/db/onboarding";
@@ -12,7 +12,10 @@ import { Brand, Panel } from "@/components/workspace";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 
-export const metadata: Metadata = { title: "Set up your business" };
+export async function generateMetadata(): Promise<Metadata> {
+  const gt = await getGT();
+  return { title: gt("Set up your business") };
+}
 
 export default async function OnboardingPage() {
   const { userId } = await requireSession();

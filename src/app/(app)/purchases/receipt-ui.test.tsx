@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReceiptState } from "@/db/receipts";
 const mocks = vi.hoisted(() => ({ state: { status: "idle" } as ReceiptState, pending: false, getPurchase: vi.fn(), getReceiptUnits: vi.fn() }));
+vi.mock("gt-next/server", () => ({ getGT: async () => (text: string) => text }));
 vi.mock("@/db/purchases", () => mocks);
 vi.mock("@/db/receipts", () => mocks);
 vi.mock("./receipt-actions", () => ({ receivePurchase: vi.fn() }));
