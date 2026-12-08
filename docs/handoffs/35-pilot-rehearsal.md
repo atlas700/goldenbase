@@ -63,3 +63,83 @@ next milestone is production acceptance under the
 [build plan](../agent-sized-build-plan.md#current-gate-status). Production recovery,
 elapsed retention, B2 cap changes, and real-business consent and use still
 require their own evidence.
+
+The founder authorized production planning and configuration on 8 December.
+Paid purchases and business invitations require separate approval. The
+[production proposal](#production-proposal) records the candidate setup and
+the evidence to collect before launch.
+
+## Production proposal
+
+Use a separate Netlify site and Neon project from staging, with a production
+Clerk instance on the founder's approved domain. Start with Netlify Personal
+and Neon Launch in AWS Ohio, matching Netlify's default function region.
+Measure the authenticated workflow over the operator's connection before
+accepting the region. Store independent encrypted backups in a dedicated
+private Backblaze B2 bucket in the founder's account. Verify and record the
+account region and bucket privately before configuring backup writes.
+
+- **Hosting and database.** Netlify Personal lists USD 9/month. Turn off auto
+  recharge and verify the team's plan, credit pool, and pause behavior. At
+  Neon's listed Launch rates, one compute capped at 0.25 CU and awake for all
+  744 hours of a 31-day month costs about USD 19.72. With 1 GB each of database
+  storage and history, the example totals about USD 29.27 with hosting.
+  Recalculate with actual usage, restore compute, backup storage and egress,
+  scheduling, and taxes before committing spend. Verify enforceable controls
+  under the USD 60/month hosting and database ceiling. A Neon email threshold
+  alone does not cap spend. [Netlify pricing](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/credit-based-pricing-plans/)
+  [Function regions](https://docs.netlify.com/build/functions/configuration/#region)
+  [Neon pricing](https://neon.com/pricing)
+  [Neon spending limits](https://neon.com/blog/introducing-organization-spending-limits)
+- **Authentication and domain.** Confirm DNS control and separately price the
+  domain, invite-only Clerk access, and Afghan SMS. Configure the live instance
+  with HTTPS, the exact application origin, and the required
+  [organization settings](../deployment.md#onboarding-recovery-slugs).
+  Verify that an authorized test account can sign in and create its first
+  business, and that an uninvited account cannot sign up. Record and review
+  anonymized Pilot A–C phone delivery and sign-in outcomes per
+  [ADR 0002](../adr/0002-clerk-authentication.md) before approving pilot phone OTP.
+  [Clerk pricing](https://clerk.com/pricing)
+  [Restricting access](https://clerk.com/docs/guides/secure/restricting-access)
+  [Production DNS](https://clerk.com/docs/guides/development/deployment/production)
+- **Backup and recovery.** Use a separate migration owner, restricted runtime
+  login, and backup-only login. Neon Launch has up to seven days of point-in-time
+  history. Keep 30 days of independently restorable B2 archives. Run backups on a
+  scheduler proven to produce a durable recovery point at least hourly. Start
+  with a 30-minute schedule and alert when the last verified archive is
+  45 minutes old. Confirm receipt in the founder's inbox for downtime, backup
+  failure, staleness, and spending alert tests. The founder checks these emails
+  promptly during business hours, acknowledges them, and directs service
+  recovery or spending containment. Verify retention over time. Restore
+  representative synthetic records into a separate target. Verify auth,
+  permissions, stock, and supplier balances through the restored app, with at
+  most one hour of data loss and four business hours to
+  usable service. Reuse the [staging restore checks](../staging-setup.md#backups-and-a-restore-rehearsal)
+  for archive verification and restricted grants.
+  [Neon history window](https://neon.com/docs/postgres/backup-restore/history-window)
+  [B2 spending controls](https://help.backblaze.com/hc/en-us/articles/217931138-How-to-use-B2-data-caps-alerts)
+
+## Operator acceptance
+
+Before the invitation, the founder confirms who monitors the private support
+channel and when, verifies a test request and escalation, and completes the
+[Pashto review](../adr/0011-validate-purchase-receipt-terminology.md) with a Helmand
+operator. Keep contact details and review evidence in private pilot records.
+
+For outgoing stock, trial a private dispatch tally against physical counts.
+For each product and warehouse, start at a cutoff where the physical count
+and app balance agree. At each subsequent cutoff, subtract all dispatches
+since that starting point from the app balance, which already includes posted
+receipts and approved corrections. For example, 4 kg in the app and 1 kg
+dispatched imply 3 kg on hand. Keep that 1 kg in the tally at the next cutoff
+even if nothing moves. Compare the expected result with the physical count.
+If an investigation identifies a genuine loss or count error, the owner can
+correct only the difference between expected and counted stock. Check the
+source records to avoid including the same quantity in both the tally and a
+correction. Record whether the operator can repeat the procedure and get founder
+approval before relying on it with live stock.
+
+After production acceptance, confirm consent and obtain invitation approval.
+Use the [rehearsal runbook](../pilot-rehearsal.md) for onboarding and weekly
+review. Pilot success requires one business to record all purchases and receipts
+for four weeks and verify stock and supplier balances.
