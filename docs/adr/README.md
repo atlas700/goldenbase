@@ -67,6 +67,8 @@ notes, and a reported successful phone-code login. G1 was accepted by the founde
 on 1 November with the missing original audit trail explicitly retained as a
 limitation. Remaining pilot authentication validation, terminology review, and
 deployment readiness stay open.
+[ADR 0023](0023-workspace-messaging.md) records workspace messaging, shared support,
+and staff-chat review permissions.
 The [build plan's gate status](../agent-sized-build-plan.md#current-gate-status)
 is the task-readiness record. G1 now has founder acceptance; remaining G4 decisions
 and verification stay open. Record each decision before starting

@@ -22,7 +22,7 @@ afterEach(() => vi.resetAllMocks());
 
 describe("Clerk staff adapter", () => {
   it("returns only current scoped membership identity, never provider roles", async () => {
-    expect(await getStaffMemberships("org_a")).toEqual([{ membershipId: "member_a", userId: "user_a", identifier: "+93000000000" }]);
+    expect(await getStaffMemberships("org_a")).toEqual([{ membershipId: "member_a", userId: "user_a", identifier: "+93000000000", displayName: null }]);
     expect(organizations.getOrganizationMembershipList).toHaveBeenCalledWith({ organizationId: "org_a", limit: 100 });
   });
   it.each([

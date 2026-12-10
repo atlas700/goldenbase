@@ -30,6 +30,7 @@ describe("workspace navigation", () => {
     expect(html.includes('href="/payments"')).toBe(hasPermission(role, "supplier_payments.read"));
     expect(html.includes('href="/suppliers"')).toBe(hasPermission(role, "suppliers.read"));
     expect(html).toContain('href="/products"');
+    expect(html).toContain('href="/messages"');
   });
 
   it("groups trading links and business settings without empty sections", () => {

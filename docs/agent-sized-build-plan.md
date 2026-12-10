@@ -373,6 +373,7 @@ The scope column also constrains the detailed task descriptions below.
 | 33 | Complete; PR merged | One real-auth purchase-to-payment workflow, receipt replay and isolated teardown; see [handoff](handoffs/33-pilot-browser-workflow.md) and PR #54 |
 | 34 | Founder-closed; operational gates remain open | Founder closed synthetic-staging task tracking on 18 November. Custom B2 cap editing and production recovery and retention gates remain open. See the [staging handoff](handoffs/34-isolated-staging-recovery.md) |
 | 35 | Free-plan scope complete; production deferred | Local and hosted synthetic rehearsals passed. See the [runbook](pilot-rehearsal.md) and [handoff](handoffs/35-pilot-rehearsal.md). Real-business use remains gated |
+| 36 | Workspace messaging implemented and locally verified | Direct messages, shared support and admin review under [ADR 0023](adr/0023-workspace-messaging.md). See the [handoff](handoffs/36-workspace-messaging.md) |
 
 ### Foundation
 

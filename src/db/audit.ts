@@ -27,6 +27,7 @@ const snapshotFields = {
   inventory_adjustment: ["productId", "warehouseId", "quantityKg", "reasonCode"],
   supplier_payment: ["supplierId", "currency", "afnCash", "pkrCash", "pkrPerAfn", "amount", "paidOn", "allocationCount"],
   payment_reduction: ["paymentId", "payableId", "supplierId", "currency", "amount"],
+  message_thread: [],
 } satisfies Record<AuditRow["entityType"], string[]>;
 const changeFields = ["name", "businessType", "timezone", "baseCurrency", "locale", "sku", "unitId", "categoryId", "kind", "kilogramsPerUnit",
   "phone", "location", "type", "notes", "paymentTerms", "isActive"];

@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import { businessRoles, hasPermission } from "./permissions";
 
 describe("ADR 0016 role defaults", () => {
+  it("allows workspace members to message and reserves oversight for admins and owners", () => {
+    expect(businessRoles.filter((role) => Reflect.apply(hasPermission, undefined, [role, "messages.use"]))).toEqual([...businessRoles]);
+    expect(businessRoles.filter((role) => Reflect.apply(hasPermission, undefined, [role, "messages.administer"]))).toEqual(["owner", "admin"]);
+  });
+
   it("grants the approved rounding-reduction permission only to owners", () => {
     expect(businessRoles.filter((role) => Reflect.apply(hasPermission, undefined, [role, "supplier_payments.adjust_rounding"]))).toEqual(["owner"]);
   });
