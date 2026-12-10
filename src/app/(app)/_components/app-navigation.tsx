@@ -4,12 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { T, useGT } from "gt-next";
 import { hasPermission } from "@/auth/permissions";
-import { Banknote, Boxes, ContactRound, LayoutGrid, Package, Settings2, ShoppingBag, ShoppingCart } from "lucide-react";
+import { Banknote, Boxes, ContactRound, LayoutGrid, MessageSquare, Package, Settings2, ShoppingBag, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const navigationGroups = {
   workspace: [
     { href: "/dashboard", label: <T>Overview</T>, icon: LayoutGrid, permission: "organization.read" },
+    { href: "/messages", label: <T>Messages</T>, icon: MessageSquare, permission: "messages.use" },
   ],
   trading: [
     { href: "/products", label: <T>Products</T>, icon: Package, permission: "catalog.read" },

@@ -1,3 +1,4 @@
+import json
 import os
 import unittest
 from pathlib import Path
@@ -110,9 +111,11 @@ class StagingBackupTests(unittest.TestCase):
         s3 = Mock()
         archive = b"verified archive"
         s3.download_file.side_effect = lambda bucket, key, path: Path(path).write_bytes(archive)
-        run.side_effect = ["0", "", "18"]
+        journal = Path(__file__).resolve().parents[1] / "drizzle/meta/_journal.json"
+        migration_count = len(json.loads(journal.read_text(encoding="utf-8"))["entries"])
+        run.side_effect = ["0", "", str(migration_count)]
         result = restore_drill(s3, self.environment, {"key": "staging/postgres/test.dump", "sha256": hashlib.sha256(archive).hexdigest()})
-        self.assertEqual(result["restoredMigrations"], 18)
+        self.assertEqual(result["restoredMigrations"], migration_count)
         self.assertEqual(result["verifiedTables"], 21)
         self.assertTrue(result["restrictedRuntimeVerified"])
         verify_data.assert_called_once()

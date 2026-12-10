@@ -23,9 +23,9 @@ export const organizations = pgTable("organizations", {
 });
 
 export const auditEntityTypes = ["organization", "staff", "catalog_unit", "product_category", "product", "supplier", "warehouse",
-  "purchase", "receipt", "supplier_payable", "inventory_adjustment", "supplier_payment", "payment_reduction"] as const;
+  "purchase", "receipt", "supplier_payable", "inventory_adjustment", "supplier_payment", "payment_reduction", "message_thread"] as const;
 export const auditActions = ["create", "update", "deactivate", "activate", "order", "cancel", "accept", "approve_variance",
-  "adjust", "record", "reduce", "role", "invite", "add", "revoke"] as const;
+  "adjust", "record", "reduce", "role", "invite", "add", "revoke", "review"] as const;
 export type AuditSnapshot = Record<string, string | number | boolean | null | string[]>;
 
 export const auditLogs = pgTable("audit_logs", {
@@ -46,9 +46,9 @@ export const auditLogs = pgTable("audit_logs", {
   check("audit_logs_identity", sql`length(btrim(${table.actorUserId})) between 1 and 200
     and length(btrim(${table.actorMembershipId})) between 1 and 200 and length(btrim(${table.entityId})) between 1 and 200`),
   check("audit_logs_entity", sql`${table.entityType} in ('organization', 'staff', 'catalog_unit', 'product_category', 'product', 'supplier', 'warehouse',
-    'purchase', 'receipt', 'supplier_payable', 'inventory_adjustment', 'supplier_payment', 'payment_reduction')`),
+    'purchase', 'receipt', 'supplier_payable', 'inventory_adjustment', 'supplier_payment', 'payment_reduction', 'message_thread')`),
   check("audit_logs_action", sql`${table.action} in ('create', 'update', 'deactivate', 'activate', 'order', 'cancel', 'accept', 'approve_variance',
-    'adjust', 'record', 'reduce', 'role', 'invite', 'add', 'revoke')`),
+    'adjust', 'record', 'reduce', 'role', 'invite', 'add', 'revoke', 'review')`),
   check("audit_logs_outcome", sql`${table.outcome} = 'completed' or (${table.outcome} = 'requested' and ${table.entityType} = 'staff'
     and ${table.action} in ('invite', 'add', 'revoke', 'deactivate'))`),
   check("audit_logs_snapshots", sql`(${table.before} is null or (jsonb_typeof(${table.before}) = 'object' and octet_length(${table.before}::text) <= 8192))
@@ -474,6 +474,50 @@ export const organizationRoleAssignments = pgTable("organization_role_assignment
   primaryKey({ columns: [table.organizationId, table.membershipId] }),
   check("organization_role_assignments_role", sql`${table.role} in ('owner', 'admin', 'manager', 'warehouse', 'sales', 'accountant', 'viewer')`),
   check("organization_role_assignments_identity", sql`length(btrim(${table.membershipId})) > 0 and length(btrim(${table.userId})) > 0`),
+]);
+
+
+export const messageThreads = pgTable("message_threads", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  firstMemberId: text("first_member_id").notNull(),
+  secondMemberId: text("second_member_id"),
+  lastMessageAt: timestamp("last_message_at", { withTimezone: true }).notNull(),
+}, (table) => [
+  unique("message_threads_tenant_id").on(table.organizationId, table.id),
+  unique("message_threads_pair").on(table.organizationId, table.firstMemberId, table.secondMemberId).nullsNotDistinct(),
+  index("message_threads_tenant_activity").on(table.organizationId, table.lastMessageAt, table.id),
+  foreignKey({
+    name: "message_threads_first_member", columns: [table.organizationId, table.firstMemberId],
+    foreignColumns: [organizationRoleAssignments.organizationId, organizationRoleAssignments.membershipId],
+  }),
+  foreignKey({
+    name: "message_threads_second_member", columns: [table.organizationId, table.secondMemberId],
+    foreignColumns: [organizationRoleAssignments.organizationId, organizationRoleAssignments.membershipId],
+  }),
+  check("message_threads_distinct_members", sql`${table.firstMemberId} <> ${table.secondMemberId}`),
+]);
+
+export const workspaceMessages = pgTable("workspace_messages", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  organizationId: uuid("organization_id").notNull(),
+  threadId: uuid("thread_id").notNull(),
+  senderMemberId: text("sender_member_id").notNull(),
+  requestId: uuid("request_id").notNull(),
+  body: text("body").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).default(sql`clock_timestamp()`).notNull(),
+}, (table) => [
+  unique("workspace_messages_sender_request").on(table.organizationId, table.senderMemberId, table.requestId),
+  index("workspace_messages_thread_history").on(table.organizationId, table.threadId, table.createdAt, table.id),
+  foreignKey({
+    name: "workspace_messages_thread", columns: [table.organizationId, table.threadId],
+    foreignColumns: [messageThreads.organizationId, messageThreads.id],
+  }),
+  foreignKey({
+    name: "workspace_messages_sender", columns: [table.organizationId, table.senderMemberId],
+    foreignColumns: [organizationRoleAssignments.organizationId, organizationRoleAssignments.membershipId],
+  }),
+  check("workspace_messages_body", sql`length(${table.body}) between 1 and 2000 and length(btrim(${table.body})) > 0`),
 ]);
 
 export const organizationSettings = pgTable("organization_settings", {

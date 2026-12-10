@@ -24,6 +24,8 @@ const permissionRoles = {
   "supplier_payments.record": ["owner", "admin", "accountant"],
   "supplier_payments.adjust_rounding": ["owner"],
   "audit.read": ["owner", "admin", "accountant"],
+  "messages.use": businessRoles,
+  "messages.administer": ["owner", "admin"],
 } as const satisfies Record<string, readonly BusinessRole[]>;
 
 export type Permission = keyof typeof permissionRoles;

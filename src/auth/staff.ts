@@ -14,8 +14,8 @@ export async function getStaffMemberships(organizationId: string) {
     if (member.organization.id !== organizationId || !member.publicUserData?.userId || !member.id) {
       throw new Error("Invalid membership.");
     }
-    return { membershipId: member.id, userId: member.publicUserData.userId,
-      identifier: member.publicUserData.identifier };
+    const { firstName, lastName, userId, identifier } = member.publicUserData;
+    return { membershipId: member.id, userId, identifier, displayName: [firstName, lastName].filter(Boolean).join(" ").trim() || null };
   });
 }
 

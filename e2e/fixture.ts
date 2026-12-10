@@ -44,7 +44,7 @@ export const test = base.extend<{ pilot: Pilot }>({
           await client.query("begin");
           try {
             await client.query("alter table audit_logs disable trigger audit_logs_append_only");
-            for (const table of ["audit_logs", "supplier_payment_reductions", "supplier_payment_allocations", "supplier_payments", "inventory_movements", "supplier_payables", "goods_receipt_items", "goods_receipts", "purchase_order_items", "purchase_orders", "products", "catalog_units", "suppliers", "warehouses", "organization_role_assignments", "organization_settings"]) {
+            for (const table of ["audit_logs", "workspace_messages", "message_threads", "supplier_payment_reductions", "supplier_payment_allocations", "supplier_payments", "inventory_movements", "supplier_payables", "goods_receipt_items", "goods_receipts", "purchase_order_items", "purchase_orders", "products", "catalog_units", "suppliers", "warehouses", "organization_role_assignments", "organization_settings"]) {
               await client.query(`delete from ${table} where organization_id=$1`, [organizationId]);
             }
             await client.query("alter table audit_logs enable trigger audit_logs_append_only");
