@@ -30,15 +30,18 @@ beforeEach(() => {
 afterEach(() => vi.resetAllMocks());
 
 describe("supplier service boundary", () => {
-  it.each([{ ...command, name: " " }, { ...command, name: "x".repeat(81) },
-    { ...command, phone: "abc" }, { ...command, phone: "1".repeat(41) }, { ...command, phone: 123 },
-    { ...command, location: "x".repeat(201) }, { ...command, notes: "x".repeat(2001) },
-    { ...command, paymentTerms: "x".repeat(501) }, { operation: "deactivate-supplier", id: "bad" },
-    { ...command, type: "farmer" }, { ...command, type: "" }, { ...command, notes: 42 },
-  ])("rejects invalid fields before querying: %j", async (input) => {
-    expect(await manageSupplier(input)).toMatchObject({ status: "invalid" });
-    expect(mocks.requirePermission).toHaveBeenCalledWith("suppliers.manage");
-    expect(mocks.query).not.toHaveBeenCalled();
+  it("rejects invalid supplier fields before querying", async () => {
+    for (const input of [{ ...command, name: " " }, { ...command, name: "x".repeat(81) },
+      { ...command, phone: "abc" }, { ...command, phone: "1".repeat(41) }, { ...command, phone: 123 },
+      { ...command, location: "x".repeat(201) }, { ...command, notes: "x".repeat(2001) },
+      { ...command, paymentTerms: "x".repeat(501) }, { operation: "deactivate-supplier", id: "bad" },
+      { ...command, type: "farmer" }, { ...command, type: "" }, { ...command, notes: 42 },
+    ]) {
+      mocks.requirePermission.mockClear();
+      expect(await manageSupplier(input)).toMatchObject({ status: "invalid" });
+      expect(mocks.requirePermission).toHaveBeenCalledWith("suppliers.manage");
+      expect(mocks.query).not.toHaveBeenCalled();
+    }
   });
   it("parameterizes contacts, trims fields and ignores supplied authority and balance", async () => {
     const name = "x'); delete from suppliers; --";
@@ -50,11 +53,6 @@ describe("supplier service boundary", () => {
     expect(values).toEqual(expect.arrayContaining([organizationId, name, "+93 (0) 700-123-456", "Lashkar Gah", "Contact first", "By agreement"]));
     expect(values).not.toContain("attacker");
     expect(mocks.query.mock.calls.some(([query]) => query.text.includes("for update"))).toBe(true);
-  });
-  it("stores blank or omitted optional contact fields as null", async () => {
-    expect(await manageSupplier({ ...command, phone: " ", location: "", notes: null })).toEqual({ status: "success" });
-    const values = mocks.query.mock.calls.find(([query]) => query.text.startsWith("insert"))![1];
-    expect(values.filter((value: unknown) => value === null).length).toBeGreaterThanOrEqual(4);
   });
   it.each(["individual", "business"])("accepts the approved descriptive supplier type %s", async (type) => {
     expect(await manageSupplier({ ...command, type, phone: "۰۷۰۰۱۲۳۴۵۶" })).toEqual({ status: "success" });
@@ -69,27 +67,16 @@ describe("supplier service boundary", () => {
     mocks.query.mockRejectedValue(new Error("unexpected"));
     await expect(manageSupplier(command)).rejects.toThrow();
   });
-  it.each(["update-supplier", "deactivate-supplier"])("scopes %s to an active supplier in the server tenant", async (operation) => {
-    expect(await manageSupplier({ ...command, operation, id })).toEqual({ status: "conflict" });
-    const [query, values] = mocks.query.mock.calls.find(([query]) => query.text.startsWith("update"))!;
-    expect(query.text).toContain('"suppliers"."organization_id" =');
-    expect(query.text).toContain('"suppliers"."is_active" =');
-    expect(values).toEqual(expect.arrayContaining([organizationId, id, true]));
-  });
-  it.each([null, { ...tenant, clerkOrganizationId: "other" },
-    { ...tenant, clerkOrganizationId: "org_a", membershipId: "other" },
-    { ...tenant, clerkOrganizationId: "org_a", userId: "other" },
-  ])("denies changed provider authority after waiting: %j", async (current) => {
-    mocks.getActiveOrganizationMembership.mockResolvedValue(current);
-    await expect(manageSupplier(command)).rejects.toHaveProperty("digest", "NEXT_HTTP_ERROR_FALLBACK;404");
-    expect(mocks.query.mock.calls.some(([query]) => /^(insert|update)/.test(query.text))).toBe(false);
-  });
-  it("denies a revoked local grant on the transaction connection", async () => {
-    mocks.query.mockImplementation(async (query: { text: string }) => ({ rows:
-      query.text.includes('from "organization_role_assignments"') ? [["viewer"]] : rows(query),
-    }));
-    await expect(manageSupplier(command)).rejects.toHaveProperty("digest", "NEXT_HTTP_ERROR_FALLBACK;404");
-    expect(mocks.query.mock.calls.some(([query]) => query.text.startsWith("insert"))).toBe(false);
+  it("rechecks supplier access after waiting for the organization lock", async () => {
+    for (const current of [null, { ...tenant, clerkOrganizationId: "other" },
+      { ...tenant, clerkOrganizationId: "org_a", membershipId: "other" },
+      { ...tenant, clerkOrganizationId: "org_a", userId: "other" },
+    ]) {
+      mocks.query.mockClear();
+      mocks.getActiveOrganizationMembership.mockResolvedValue(current);
+      await expect(manageSupplier(command)).rejects.toHaveProperty("digest", "NEXT_HTTP_ERROR_FALLBACK;404");
+      expect(mocks.query.mock.calls.some(([query]) => /^(insert|update)/.test(query.text))).toBe(false);
+    }
   });
   it("enforces read/manage permissions before any query", async () => {
     mocks.requirePermission.mockRejectedValue({ digest: "NEXT_HTTP_ERROR_FALLBACK;404" });

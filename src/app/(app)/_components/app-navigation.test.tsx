@@ -24,13 +24,15 @@ describe("workspace navigation", () => {
     expect(renderToStaticMarkup(<AppNavigation role="owner" />)).not.toContain('aria-current="page"');
   });
 
-  it.each(businessRoles)("only offers routes allowed for %s", (role) => {
-    const html = renderToStaticMarkup(<AppNavigation role={role} />);
-    expect(html.includes('href="/purchases"')).toBe(hasPermission(role, "purchases.read"));
-    expect(html.includes('href="/payments"')).toBe(hasPermission(role, "supplier_payments.read"));
-    expect(html.includes('href="/suppliers"')).toBe(hasPermission(role, "suppliers.read"));
-    expect(html).toContain('href="/products"');
-    expect(html).toContain('href="/messages"');
+  it("only offers routes allowed for each business role", () => {
+    for (const role of businessRoles) {
+      const html = renderToStaticMarkup(<AppNavigation role={role} />);
+      expect(html.includes('href="/purchases"')).toBe(hasPermission(role, "purchases.read"));
+      expect(html.includes('href="/payments"')).toBe(hasPermission(role, "supplier_payments.read"));
+      expect(html.includes('href="/suppliers"')).toBe(hasPermission(role, "suppliers.read"));
+      expect(html).toContain('href="/products"');
+      expect(html).toContain('href="/messages"');
+    }
   });
 
   it("groups trading links and business settings without empty sections", () => {

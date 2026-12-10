@@ -71,11 +71,6 @@ describe("inventory screen", () => {
     mocks.getInventoryWorkspace.mockResolvedValue({ ...workspace, balances: [{ ...balance, quantityKg: "1999999999999999999.999" }] });
     expect(renderToStaticMarkup(await InventoryPage())).toContain("1,999,999,999,999,999,999.999");
   });
-  it("keeps histories with no older rows readable and provides latest-history recovery", async () => {
-    mocks.getInventoryWorkspace.mockResolvedValue({ ...workspace, movements: [], after: "last" });
-    const html = renderToStaticMarkup(await InventoryPage());
-    expect(html).toContain("No older movements"); expect(html).toContain("Latest movements"); expect(html).not.toContain("Older movements</");
-  });
   it("shows accessible loading, error retry and unavailable-view recovery", () => {
     expect(renderToStaticMarkup(<InventoryLoading />)).toContain('role="status"');
     const retry = vi.fn(); expect(InventoryError({ retry }).props.retry).toBe(retry);

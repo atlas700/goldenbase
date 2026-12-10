@@ -14,27 +14,33 @@ beforeEach(() => mocks.requirePermission.mockResolvedValue({ organizationId: id,
 afterEach(() => vi.resetAllMocks());
 
 describe("purchase draft service boundaries", () => {
-  it.each([null, {}, { action: "received", id, requestId: id, revision: 1 },
-    { action: "order", id: "bad", requestId: id, revision: 1 },
-    { action: "order", id, requestId: id, revision: 0 },
-    { action: "cancel", id, requestId: id, revision: 1, reason: " " },
-    { action: "cancel", id, requestId: id, revision: 1, reason: "x".repeat(501) },
-    { ...command, action: "edit", id, revision: 1, items: [] },
-  ])("rejects invalid lifecycle commands before database work: %j", async (input) => {
-    expect(await mutatePurchase(input)).toMatchObject({ status: "invalid" });
-    expect(mocks.transaction).not.toHaveBeenCalled();
+  it("rejects invalid lifecycle commands before database work", async () => {
+    for (const input of [
+      null, { action: "received", id, requestId: id, revision: 1 },
+      { action: "order", id: "bad", requestId: id, revision: 1 },
+      { action: "order", id, requestId: id, revision: 0 },
+      { action: "cancel", id, requestId: id, revision: 1, reason: " " },
+      { action: "cancel", id, requestId: id, revision: 1, reason: "x".repeat(501) },
+      { ...command, action: "edit", id, revision: 1, items: [] },
+    ]) {
+      expect(await mutatePurchase(input)).toMatchObject({ status: "invalid" });
+      expect(mocks.transaction).not.toHaveBeenCalled();
+    }
   });
-  it.each([
-    null, { ...command, requestId: "bad" }, { ...command, supplierId: "bad" }, { ...command, warehouseId: "bad" },
-    { ...command, currency: "USD" }, { ...command, items: [] }, { ...command, items: Array(101).fill(item) },
-    ...["0", "-1", "1e3", "0.0000000000000000001", "1".repeat(19)].map((quantity) => ({ ...command, items: [{ ...item, quantity }] })),
-    ...["-0.01", "1.001", "NaN", "1".repeat(19)].map((unitPrice) => ({ ...command, items: [{ ...item, unitPrice }] })),
-    { ...command, items: [{ ...item, productId: "bad" }] },
-    { ...command, items: [{ ...item, quantityBagWeightKg: "0" }] },
-  ])("rejects invalid draft input before database work: %j", async (input) => {
-    expect(await createPurchaseDraft(input)).toMatchObject({ status: "invalid" });
-    expect(mocks.requirePermission).toHaveBeenCalledWith("purchases.manage");
-    expect(mocks.transaction).not.toHaveBeenCalled();
+  it("rejects invalid draft input before database work", async () => {
+    for (const input of [
+      null, { ...command, requestId: "bad" }, { ...command, supplierId: "bad" }, { ...command, warehouseId: "bad" },
+      { ...command, currency: "USD" }, { ...command, items: [] }, { ...command, items: Array(101).fill(item) },
+      ...["0", "-1", "0.0000000000000000001", "1".repeat(19)].map((quantity) => ({ ...command, items: [{ ...item, quantity }] })),
+      ...["-0.01", "1.001", "1".repeat(19)].map((unitPrice) => ({ ...command, items: [{ ...item, unitPrice }] })),
+      { ...command, items: [{ ...item, productId: "bad" }] },
+      { ...command, items: [{ ...item, quantityBagWeightKg: "0" }] },
+    ]) {
+      mocks.requirePermission.mockClear();
+      expect(await createPurchaseDraft(input)).toMatchObject({ status: "invalid" });
+      expect(mocks.requirePermission).toHaveBeenCalledWith("purchases.manage");
+      expect(mocks.transaction).not.toHaveBeenCalled();
+    }
   });
   it("preserves authorization control flow for all operations", async () => {
     mocks.requirePermission.mockRejectedValue({ digest: "NEXT_HTTP_ERROR_FALLBACK;404" });

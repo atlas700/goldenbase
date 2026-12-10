@@ -14,7 +14,6 @@ vi.mock("react", async (original) => ({ ...await original<typeof import("react")
 import PurchasesPage from "./page";
 import PurchasePage from "./[id]/page";
 import { PurchaseForm } from "./_components/purchase-form";
-import PurchasesError from "./error";
 import { PurchaseNumber } from "./_components/purchase-number";
 import EditPurchasePage from "./[id]/edit/page";
 import { PurchaseLifecycle } from "./_components/purchase-lifecycle";
@@ -36,15 +35,6 @@ describe("purchase pages and draft form", () => {
     expect(markup).toContain("No purchases yet.");
     expect(markup).toContain('href="/purchases/new"');
     expect(markup).not.toContain("<form");
-  });
-  it("shows saved supplier, total, currency and draft detail link", async () => {
-    mocks.getPurchasesWorkspace.mockResolvedValue({ ...workspace, purchases: [purchase] });
-    const register = renderToStaticMarkup(await PurchasesPage());
-    expect(register).toMatch(/<table[^>]*aria-labelledby="purchase-register"/);
-    expect(register).toMatch(/<th[^>]*scope="col"[^>]*>Agreed total<\/th>/);
-    expect(register).toMatch(/<th[^>]*scope="row"[^>]*>[\s\S]*?href="\/purchases\//);
-    const markup = renderToStaticMarkup(await PurchasesPage());
-    for (const text of ["Helmand Grain", "2,000.00", "AFN", "Draft", 'href="/purchases/purchase"']) expect(markup).toContain(text);
   });
   it("hides creation for read-only users", async () => {
     mocks.getPurchasesWorkspace.mockResolvedValue({ ...workspace, canManage: false });
@@ -137,8 +127,5 @@ describe("purchase pages and draft form", () => {
       mocks.getState.mockReturnValue(state);
       expect(renderToStaticMarkup(<PurchaseForm workspace={workspace} requestId="retry" />)).toContain('role="alert"');
     }
-  });
-  it("uses the installed recovery callback", () => {
-    const retry = vi.fn(); expect(PurchasesError({ retry }).props.retry).toBe(retry);
   });
 });

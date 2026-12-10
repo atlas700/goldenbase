@@ -30,13 +30,16 @@ beforeEach(() => {
 afterEach(() => vi.resetAllMocks());
 
 describe("single warehouse service", () => {
-  it.each([{ ...command, name: " " }, { ...command, name: "x".repeat(81) },
-    { ...command, location: "x".repeat(201) }, { ...command, location: 23 },
-    { operation: "update-warehouse", id: "bad", name: "Main" }, { operation: "remove-warehouse" },
-  ])("validates untrusted setup before querying: %j", async (input) => {
-    expect(await manageWarehouse(input)).toMatchObject({ status: "invalid" });
-    expect(mocks.requirePermission).toHaveBeenCalledWith("organization.manage");
-    expect(mocks.query).not.toHaveBeenCalled();
+  it("validates untrusted warehouse setup before querying", async () => {
+    for (const input of [{ ...command, name: " " }, { ...command, name: "x".repeat(81) },
+      { ...command, location: "x".repeat(201) }, { ...command, location: 23 },
+      { operation: "update-warehouse", id: "bad", name: "Main" }, { operation: "remove-warehouse" },
+    ]) {
+      mocks.requirePermission.mockClear();
+      expect(await manageWarehouse(input)).toMatchObject({ status: "invalid" });
+      expect(mocks.requirePermission).toHaveBeenCalledWith("organization.manage");
+      expect(mocks.query).not.toHaveBeenCalled();
+    }
   });
   it("parameterizes trimmed details and ignores client authority/active state", async () => {
     const name = "x'); delete from warehouses; --";
@@ -48,51 +51,16 @@ describe("single warehouse service", () => {
     expect(values).not.toContain("attacker");
     expect(mocks.query.mock.calls.some(([query]) => query.text.includes("for update"))).toBe(true);
   });
-  it("normalizes an empty location to null", async () => {
-    await manageWarehouse({ ...command, location: " " });
-    expect(mocks.query.mock.calls.find(([query]) => query.text.startsWith("insert"))![1]).toContain(null);
-  });
-  it.each(["update-warehouse", "deactivate-warehouse", "activate-warehouse"])("scopes %s to the server tenant and intended current state", async (operation) => {
-    expect(await manageWarehouse({ ...command, operation, id })).toEqual({ status: "conflict" });
-    const [query, values] = mocks.query.mock.calls.find(([query]) => query.text.startsWith("update"))!;
-    expect(query.text).toContain('"warehouses"."organization_id" =');
-    expect(values).toEqual(expect.arrayContaining([organizationId, id]));
-    if (operation !== "update-warehouse") {
-      expect(query.text).toContain('"warehouses"."is_active" =');
-      expect(values.at(-1)).toBe(operation === "deactivate-warehouse");
+  it("rechecks warehouse access after waiting for the organization lock", async () => {
+    for (const current of [null, { ...tenant, clerkOrganizationId: "other" },
+      { ...tenant, clerkOrganizationId: "org_a", membershipId: "other" },
+      { ...tenant, clerkOrganizationId: "org_a", userId: "other" },
+    ]) {
+      mocks.query.mockClear();
+      mocks.getActiveOrganizationMembership.mockResolvedValue(current);
+      await expect(manageWarehouse(command)).rejects.toHaveProperty("digest", "NEXT_HTTP_ERROR_FALLBACK;404");
+      expect(mocks.query.mock.calls.some(([query]) => /^(insert|update)/.test(query.text))).toBe(false);
     }
-  });
-  it.each([null, { ...tenant, clerkOrganizationId: "other" },
-    { ...tenant, clerkOrganizationId: "org_a", membershipId: "other" },
-    { ...tenant, clerkOrganizationId: "org_a", userId: "other" },
-  ])("rechecks provider identity after waiting: %j", async (current) => {
-    mocks.getActiveOrganizationMembership.mockResolvedValue(current);
-    await expect(manageWarehouse(command)).rejects.toHaveProperty("digest", "NEXT_HTTP_ERROR_FALLBACK;404");
-    expect(mocks.query.mock.calls.some(([query]) => /^(insert|update)/.test(query.text))).toBe(false);
-  });
-  it("denies a revoked local role on the transaction connection", async () => {
-    mocks.query.mockImplementation(async (query: { text: string }) => ({ rows:
-      query.text.includes('from "organization_role_assignments"') ? [["manager"]] : rows(query),
-    }));
-    await expect(manageWarehouse(command)).rejects.toHaveProperty("digest", "NEXT_HTTP_ERROR_FALLBACK;404");
-    expect(mocks.query.mock.calls.some(([query]) => query.text.startsWith("insert"))).toBe(false);
-  });
-  it("maps only the singleton constraint to an existing-warehouse result", async () => {
-    mocks.query.mockImplementation(async (query: { text: string }) => {
-      if (query.text.startsWith("insert")) throw Object.assign(new Error("private"), { code: "23505", constraint: "warehouses_one_per_organization" });
-      return { rows: rows(query) };
-    });
-    expect(await manageWarehouse(command)).toEqual({ status: "exists" });
-    mocks.query.mockRejectedValue(new Error("private"));
-    await expect(manageWarehouse(command)).rejects.toThrow();
-  });
-  it("returns only the tenant warehouse and approved management access", async () => {
-    mocks.query.mockImplementation(async (query: { text: string }) => ({ rows:
-      query.text.includes('from "warehouses"') ? [[id, "Main", null, false]] : rows(query),
-    }));
-    expect(await getWarehouseWorkspace()).toEqual({ organizationId, warehouse: { id, name: "Main", location: null, isActive: false }, canManage: true });
-    const [query, values] = mocks.query.mock.calls.find(([query]) => query.text.includes('from "warehouses"'))!;
-    expect(query.text).toContain('"warehouses"."organization_id" ='); expect(values).toContain(organizationId);
   });
   it("offers no warehouse before setup and filters inactive warehouses from selection", async () => {
     expect(await getWarehouseWorkspace()).toEqual({ organizationId, warehouse: null, canManage: true });

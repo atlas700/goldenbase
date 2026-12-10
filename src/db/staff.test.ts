@@ -36,10 +36,12 @@ beforeEach(() => {
 afterEach(() => vi.resetAllMocks());
 
 describe("staff mutation boundary", () => {
-  it.each([null, {}, { operation: "role", membershipId: "member_b", role: "superuser" }, { operation: "invite", emailAddress: "invalid" }, { operation: "add", userId: "bad" }])("rejects invalid input before acquiring a lock", async (input) => {
-    expect(await manageStaff(input)).toMatchObject({ status: "invalid" });
-    expect(mocks.requirePermission).toHaveBeenCalledWith("staff.manage");
-    expect(mocks.query).not.toHaveBeenCalled();
+  it("rejects invalid input before acquiring a lock", async () => {
+    for (const input of [null, {}, { operation: "role", membershipId: "member_b", role: "superuser" }, { operation: "invite", emailAddress: "invalid" }, { operation: "add", userId: "bad" }]) {
+      expect(await manageStaff(input)).toMatchObject({ status: "invalid" });
+      expect(mocks.requirePermission).toHaveBeenCalledWith("staff.manage");
+      expect(mocks.query).not.toHaveBeenCalled();
+    }
   });
   it("preserves permission denials before reading or mutating", async () => {
     mocks.requirePermission.mockRejectedValue(new Error("denied"));

@@ -36,20 +36,22 @@ it("preserves a denied decision", async () => {
   expect(await consumeRequestLimit("authentication", key)).toEqual({ allowed: false, retryAfterSeconds: 17 });
 });
 
-it.each(["missing", "forged", "expired", "future", "scope", "key", "tampered"])("rejects %s credentials before touching PostgreSQL", async (kind) => {
-  const timestamp = String(Date.now() + (kind === "expired" ? -60_000 : kind === "future" ? 60_000 : 0));
-  const scope = kind === "scope" ? "unlimited" : "mutation";
-  const identity = kind === "key" ? "client-ip" : key;
-  const signature = createHmac("sha256", "test-only-private-key")
-    .update(JSON.stringify(["request-limit-transport-v1", scope, identity, timestamp])).digest("hex");
-  const headers: HeadersInit = kind === "missing" ? {} : {
-    "x-limit-scope": scope, "x-limit-key": kind === "tampered" ? "b".repeat(64) : identity,
-    "x-limit-timestamp": timestamp, "x-limit-signature": kind === "forged" ? "0".repeat(64) : signature,
-  };
-  const response = await POST(new Request(endpoint, { method: "POST", headers }));
-  expect(response.status).toBe(404);
-  expect(response.headers.get("cache-control")).toBe("no-store");
-  expect(mocks.consumeRequestLimit).not.toHaveBeenCalled();
+it("rejects invalid credentials before touching PostgreSQL", async () => {
+  for (const kind of ["missing", "forged", "expired", "future", "scope", "key", "tampered"]) {
+    const timestamp = String(Date.now() + (kind === "expired" ? -60_000 : kind === "future" ? 60_000 : 0));
+    const scope = kind === "scope" ? "unlimited" : "mutation";
+    const identity = kind === "key" ? "client-ip" : key;
+    const signature = createHmac("sha256", "test-only-private-key")
+      .update(JSON.stringify(["request-limit-transport-v1", scope, identity, timestamp])).digest("hex");
+    const headers: HeadersInit = kind === "missing" ? {} : {
+      "x-limit-scope": scope, "x-limit-key": kind === "tampered" ? "b".repeat(64) : identity,
+      "x-limit-timestamp": timestamp, "x-limit-signature": kind === "forged" ? "0".repeat(64) : signature,
+    };
+    const response = await POST(new Request(endpoint, { method: "POST", headers }));
+    expect(response.status).toBe(404);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(mocks.consumeRequestLimit).not.toHaveBeenCalled();
+  }
 });
 
 it("fails closed and redacts a database failure", async () => {
@@ -60,9 +62,11 @@ it("fails closed and redacts a database failure", async () => {
   log.mockRestore();
 });
 
-it.each([{}, { allowed: "yes", retryAfterSeconds: 60 }, { allowed: true, retryAfterSeconds: 0 }, { allowed: true, retryAfterSeconds: 61 }])("rejects a malformed decision %j", async (decision) => {
-  fetchMock.mockResolvedValue(Response.json(decision));
-  await expect(consumeRequestLimit("mutation", key)).rejects.toThrow();
+it("rejects malformed admission decisions", async () => {
+  for (const decision of [{}, { allowed: "yes", retryAfterSeconds: 60 }, { allowed: true, retryAfterSeconds: 0 }, { allowed: true, retryAfterSeconds: 61 }]) {
+    fetchMock.mockResolvedValue(Response.json(decision));
+    await expect(consumeRequestLimit("mutation", key)).rejects.toThrow();
+  }
 });
 
 it("propagates transport failures for the middleware's fail-closed response", async () => {

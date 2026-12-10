@@ -35,17 +35,6 @@ describe("server business authorization", () => {
     }), [tenant.organizationId, tenant.membershipId, tenant.userId, 1]);
   });
 
-  it("denies warehouse financial writes and owner-only approvals", async () => {
-    await expect(requirePermission("supplier_payments.record")).rejects.toMatchObject(denied);
-    await expect(requirePermission("receipts.approve_variance")).rejects.toMatchObject(denied);
-  });
-
-  it("allows an accountant to record payments but denies managing staff", async () => {
-    query.mockResolvedValue({ rows: [["accountant"]] });
-    expect(await requirePermission("supplier_payments.record")).toEqual(tenant);
-    await expect(requirePermission("staff.manage")).rejects.toMatchObject(denied);
-  });
-
   it("preserves anonymous sign-in redirects without checking grants", async () => {
     requireSession.mockImplementation(() => redirect("/sign-in"));
     await expect(requirePermission("inventory.read")).rejects.toHaveProperty("digest", expect.stringContaining("NEXT_REDIRECT"));

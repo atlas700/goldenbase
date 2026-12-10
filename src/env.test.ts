@@ -44,17 +44,16 @@ describe("validateServerEnvironment", () => {
     );
   });
 
-  it.each(["NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "CLERK_SECRET_KEY"])(
-    "rejects missing or malformed %s without exposing its value",
-    (name) => {
+  it("rejects missing or malformed Clerk keys without exposing their values", () => {
+    for (const name of ["NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "CLERK_SECRET_KEY"]) {
       for (const value of [undefined, "private-invalid-value"]) {
         const validate = () =>
           validateServerEnvironment({ ...configuration, [name]: value });
         expect(validate).toThrow(name);
         expect(validate).not.toThrow("private-invalid-value");
       }
-    },
-  );
+    }
+  });
 
   it("rejects mixing live and test keys", () => {
     expect(() =>
@@ -65,16 +64,18 @@ describe("validateServerEnvironment", () => {
     ).toThrow("both be test keys or both be live keys");
   });
 
-  it.each([
-    "not-a-url",
-    "ftp://localhost",
-    "https://example.com/path",
-    "https://example.com/",
-    "https://user:password@example.com",
-  ])("rejects an invalid origin: %s", (appOrigin) => {
-    expect(() =>
-      validateServerEnvironment({ ...configuration, APP_ORIGIN: appOrigin }),
-    ).toThrow("APP_ORIGIN");
+  it("rejects invalid application origins", () => {
+    for (const appOrigin of [
+      "not-a-url",
+      "ftp://localhost",
+      "https://example.com/path",
+      "https://example.com/",
+      "https://user:password@example.com",
+    ]) {
+      expect(() =>
+        validateServerEnvironment({ ...configuration, APP_ORIGIN: appOrigin }),
+      ).toThrow("APP_ORIGIN");
+    }
   });
 
   it("requires HTTPS for live Clerk instances", () => {

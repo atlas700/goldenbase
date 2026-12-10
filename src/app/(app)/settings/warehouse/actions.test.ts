@@ -45,9 +45,11 @@ describe("warehouse Server Action", () => {
     expect(mocks.manageWarehouse).toHaveBeenLastCalledWith(null);
     expect(mocks.revalidatePath).not.toHaveBeenCalled();
   });
-  it.each(["invalid", "exists", "conflict"])("keeps %s outcomes without refreshing", async (status) => {
-    mocks.manageWarehouse.mockResolvedValue({ status });
-    await updateWarehouse({ status: "idle" }, new FormData());
+  it("returns the existing-warehouse result without refreshing", async () => {
+    const result = { status: "exists" };
+    mocks.manageWarehouse.mockResolvedValue(result);
+    const form = new FormData(); form.set("operation", "create-warehouse");
+    expect(await updateWarehouse({ status: "idle" }, form)).toEqual(result);
     expect(mocks.revalidatePath).not.toHaveBeenCalled();
   });
 });

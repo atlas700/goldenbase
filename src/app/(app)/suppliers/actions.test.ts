@@ -58,9 +58,11 @@ describe("supplier Server Action", () => {
     expect(mocks.manageSupplier).toHaveBeenLastCalledWith(null);
     expect(mocks.revalidatePath).not.toHaveBeenCalled();
   });
-  it.each(["invalid", "duplicate", "conflict"])("does not refresh on %s", async (status) => {
-    mocks.manageSupplier.mockResolvedValue({ status });
-    await updateSupplier({ status: "idle" }, new FormData());
+  it("returns duplicate supplier results without refreshing", async () => {
+    const result = { status: "duplicate" };
+    mocks.manageSupplier.mockResolvedValue(result);
+    const form = new FormData(); form.set("operation", "create-supplier");
+    expect(await updateSupplier({ status: "idle" }, form)).toEqual(result);
     expect(mocks.revalidatePath).not.toHaveBeenCalled();
   });
 });

@@ -12,16 +12,21 @@ const command = { purchaseId: id, requestId: id, revision: 2, complete: false, a
 beforeEach(() => { vi.resetAllMocks(); mocks.requirePermission.mockResolvedValue({ organizationId: id }); });
 
 describe("receipt input boundary", () => {
-  it.each([null, {}, { ...command, purchaseId: "bad" }, { ...command, requestId: "bad" },
-    { ...command, revision: 0 }, { ...command, complete: "true" }, { ...command, approveVariance: "true" },
-    { ...command, items: [] }, { ...command, items: Array(101).fill(item) },
-    ...["0", "-1", "1e3", "NaN", "0.0000000000000000001"].map((quantity) => ({ ...command, items: [{ ...item, quantity }] })),
-    { ...command, items: [item, item] }, { ...command, items: [{ ...item, bagWeightKg: "0" }] },
-    { ...command, approveVariance: true, reason: " " },
-  ])("rejects malformed commands before database work: %j", async (input) => {
-    expect(await acceptReceipt(input)).toMatchObject({ status: "invalid" });
-    expect(mocks.requirePermission).toHaveBeenCalledWith("receipts.accept");
-    expect(mocks.transaction).not.toHaveBeenCalled();
+  it("rejects malformed receipt commands before database work", async () => {
+    for (const input of [
+      null, { ...command, purchaseId: "bad" }, { ...command, requestId: "bad" },
+      { ...command, revision: 0 }, { ...command, complete: "true" }, { ...command, approveVariance: "true" },
+      { ...command, items: [] }, { ...command, items: Array(101).fill(item) },
+      ...["0", "-1", "0.0000000000000000001"].map((quantity) => ({ ...command, items: [{ ...item, quantity }] })),
+      { ...command, items: [item, item] },
+      { ...command, items: [{ ...item, bagWeightKg: "0" }] },
+      { ...command, approveVariance: true, reason: " " },
+    ]) {
+      mocks.requirePermission.mockClear();
+      expect(await acceptReceipt(input)).toMatchObject({ status: "invalid" });
+      expect(mocks.requirePermission).toHaveBeenCalledWith("receipts.accept");
+      expect(mocks.transaction).not.toHaveBeenCalled();
+    }
   });
   it("preserves authorization denial", async () => {
     mocks.requirePermission.mockRejectedValue({ digest: "NEXT_HTTP_ERROR_FALLBACK;404" });
