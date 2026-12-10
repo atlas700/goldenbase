@@ -14,14 +14,15 @@ import { getDashboard } from "./dashboard";
 import { businessRoles, hasPermission } from "@/auth/permissions";
 
 const tenant = { organizationId: "53409e5c-e4d7-4351-a6b3-46ee18c4f532", membershipId: "member_a", userId: "user_a" };
-let role = "owner";
+const membership = { clerkOrganizationId: "org_a", membershipId: tenant.membershipId, userId: tenant.userId };
+let roleRows = [["owner"]];
 beforeEach(() => {
-  role = "owner";
+  roleRows = [["owner"]];
   mocks.requirePermission.mockResolvedValue(tenant);
-  mocks.getActiveOrganizationMembership.mockResolvedValue({ clerkOrganizationId: "org_a", membershipId: tenant.membershipId, userId: tenant.userId });
+  mocks.getActiveOrganizationMembership.mockResolvedValue(membership);
   mocks.query.mockImplementation(async (query: { text: string }) => ({ rows:
     query.text?.includes('from "organizations"') ? [["org_a"]] :
-    query.text?.includes('from "organization_role_assignments"') ? [[role]] : [],
+    query.text?.includes('from "organization_role_assignments"') ? roleRows : [],
   }));
 });
 afterEach(() => vi.resetAllMocks());
@@ -33,8 +34,8 @@ describe("pilot dashboard boundary", () => {
     await expect(getDashboard()).rejects.toHaveProperty("digest", "NEXT_HTTP_ERROR_FALLBACK;404");
     expect(mocks.query).not.toHaveBeenCalled();
   });
-  it.each(businessRoles)("fetches only datasets allowed to %s on one read snapshot", async (currentRole) => {
-    role = currentRole;
+  it.each(businessRoles)("fetches only datasets allowed to %s on one read snapshot", async (role) => {
+    roleRows = [[role]];
     const data = await getDashboard();
     expect(mocks.requirePermission).toHaveBeenCalledExactlyOnceWith("organization.read");
     expect(mocks.query.mock.calls[0][0].text).toBe("begin isolation level repeatable read read only");
@@ -54,16 +55,24 @@ describe("pilot dashboard boundary", () => {
     const grant = queries().find(([query]) => query.text.includes('from "organization_role_assignments"'))!;
     expect(grant[1]).toEqual(expect.arrayContaining(Object.values(tenant)));
   });
-  it.each([null, { clerkOrganizationId: "foreign", membershipId: tenant.membershipId, userId: tenant.userId },
-    { clerkOrganizationId: "org_a", membershipId: "rejoined", userId: tenant.userId },
-    { clerkOrganizationId: "org_a", membershipId: tenant.membershipId, userId: "other" }])("denies changed provider membership before metrics: %j", async (membership) => {
+  it("denies changed membership or a removed local grant before reading metrics", async () => {
+    for (const current of [
+      null,
+      { ...membership, clerkOrganizationId: "foreign" },
+      { ...membership, membershipId: "rejoined" },
+      { ...membership, userId: "other" },
+    ]) {
+      mocks.query.mockClear();
+      mocks.getActiveOrganizationMembership.mockResolvedValue(current);
+      await expect(getDashboard()).rejects.toHaveProperty("digest", "NEXT_HTTP_ERROR_FALLBACK;404");
+      expect(queries()).toHaveLength(2);
+    }
+
+    mocks.query.mockClear();
     mocks.getActiveOrganizationMembership.mockResolvedValue(membership);
+    roleRows = [];
     await expect(getDashboard()).rejects.toHaveProperty("digest", "NEXT_HTTP_ERROR_FALLBACK;404");
     expect(queries()).toHaveLength(2);
-  });
-  it("denies a removed local grant", async () => {
-    mocks.query.mockResolvedValue({ rows: [] });
-    await expect(getDashboard()).rejects.toHaveProperty("digest", "NEXT_HTTP_ERROR_FALLBACK;404");
   });
   it("sanitizes outages without substituting zero metrics", async () => {
     mocks.query.mockRejectedValue(new Error("secret SQL password"));

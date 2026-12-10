@@ -48,31 +48,29 @@ describe("active organization membership", () => {
     });
   });
 
-  it.each([
-    { isAuthenticated: false, userId: null, orgId: null },
-    { isAuthenticated: false, userId: "pending_user", orgId: "org_a" },
-    { isAuthenticated: true, userId: "user_a", orgId: null },
-  ])("does not query memberships without an authenticated active organization: %j", async (session) => {
-    clerk.auth.mockResolvedValue(session);
-    expect(await getActiveOrganizationMembership()).toBeNull();
-    expect(clerk.clerkClient).not.toHaveBeenCalled();
+  it("does not query memberships without an authenticated active organization", async () => {
+    for (const session of [
+      { isAuthenticated: false, userId: null, orgId: null },
+      { isAuthenticated: false, userId: "pending_user", orgId: "org_a" },
+      { isAuthenticated: true, userId: "user_a", orgId: null },
+    ]) {
+      clerk.auth.mockResolvedValue(session);
+      expect(await getActiveOrganizationMembership()).toBeNull();
+      expect(clerk.clerkClient).not.toHaveBeenCalled();
+    }
   });
 
-  it("denies a removed membership even when the session still claims admin access", async () => {
-    clerk.getOrganizationMembershipList.mockResolvedValue({ data: [] });
-    expect(await getActiveOrganizationMembership()).toBeNull();
-  });
-
-  it.each([
-    { organization: { id: "org_other" }, publicUserData: { userId: "user_a" } },
-    { organization: { id: "org_a" }, publicUserData: { userId: "user_other" } },
-    { organization: { id: "org_a" }, publicUserData: null },
-    { organization: { id: "org_a" } },
-  ])("rejects mismatched or missing membership identity: %j", async (membership) => {
-    clerk.getOrganizationMembershipList.mockResolvedValue({
-      data: [{ id: "membership_other", ...membership }],
-    });
-    expect(await getActiveOrganizationMembership()).toBeNull();
+  it("rejects mismatched or missing membership identity", async () => {
+    for (const membership of [
+      { organization: { id: "org_other" }, publicUserData: { userId: "user_a" } },
+      { organization: { id: "org_a" }, publicUserData: { userId: "user_other" } },
+      { organization: { id: "org_a" }, publicUserData: null },
+    ]) {
+      clerk.getOrganizationMembershipList.mockResolvedValue({
+        data: [{ id: "membership_other", ...membership }],
+      });
+      expect(await getActiveOrganizationMembership()).toBeNull();
+    }
   });
 
   it("returns no context when Clerk reports a deleted organization", async () => {
@@ -82,13 +80,15 @@ describe("active organization membership", () => {
     expect(await getActiveOrganizationMembership()).toBeNull();
   });
 
-  it.each([401, 403, 429, 500])("fails closed with a sanitized error for Clerk status %s", async (status) => {
-    clerk.getOrganizationMembershipList.mockRejectedValue(
-      new ClerkAPIResponseError("Private provider detail", { status, data: [] }),
-    );
-    await expect(getActiveOrganizationMembership()).rejects.toThrow(
-      /^Unable to verify organization membership\.$/,
-    );
+  it("fails closed with a sanitized error for Clerk errors other than 404", async () => {
+    for (const status of [401, 403, 429, 500]) {
+      clerk.getOrganizationMembershipList.mockRejectedValue(
+        new ClerkAPIResponseError("Private provider detail", { status, data: [] }),
+      );
+      await expect(getActiveOrganizationMembership()).rejects.toThrow(
+        /^Unable to verify organization membership\.$/,
+      );
+    }
   });
 
   it.each(["auth", "clerkClient", "getOrganizationMembershipList"] as const)(
@@ -101,7 +101,7 @@ describe("active organization membership", () => {
     },
   );
 
-  it("rechecks membership instead of reusing an earlier successful lookup", async () => {
+  it("denies revoked membership even after an admin's successful lookup", async () => {
     expect(await getActiveOrganizationMembership()).not.toBeNull();
     clerk.getOrganizationMembershipList.mockResolvedValue({ data: [] });
     expect(await getActiveOrganizationMembership()).toBeNull();

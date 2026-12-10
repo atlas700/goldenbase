@@ -94,33 +94,39 @@ describe("first organization provider provisioning", () => {
     expect(clerk.createOrganization).not.toHaveBeenCalled();
   });
 
-  it.each([
-    { ...organization, createdBy: "user_other" },
-    { ...organization, createdBy: undefined },
-    { ...organization, privateMetadata: {} },
-    { ...organization, privateMetadata: { afcsOnboardingId: "another-request" } },
-    { ...organization, id: "org_other" },
-  ])("denies an unrelated organization or mismatched creator: %j", async (remote) => {
-    clerk.getOrganization.mockResolvedValue(remote);
-    expect(await getOrCreateCreatorOrganization({ ...request, clerkOrganizationId: "org_a" })).toBeNull();
-    expect(clerk.getOrganizationMembershipList).not.toHaveBeenCalled();
-    expect(clerk.createOrganization).not.toHaveBeenCalled();
+  it("denies unrelated organizations and mismatched creators", async () => {
+    for (const remote of [
+      { ...organization, createdBy: "user_other" },
+      { ...organization, createdBy: undefined },
+      { ...organization, privateMetadata: {} },
+      { ...organization, privateMetadata: { afcsOnboardingId: "another-request" } },
+      { ...organization, id: "org_other" },
+    ]) {
+      clerk.getOrganization.mockResolvedValue(remote);
+      expect(await getOrCreateCreatorOrganization({ ...request, clerkOrganizationId: "org_a" })).toBeNull();
+      expect(clerk.getOrganizationMembershipList).not.toHaveBeenCalled();
+      expect(clerk.createOrganization).not.toHaveBeenCalled();
+    }
   });
 
-  it.each([
-    [],
-    [{ organization: { id: "org_other" }, publicUserData: { userId: "user_a" } }],
-    [{ organization: { id: "org_a" }, publicUserData: { userId: "user_other" } }],
-    [{ organization: { id: "org_a" }, publicUserData: null }],
-  ])("denies missing or mismatched current membership: %j", async (...memberships) => {
-    clerk.getOrganizationMembershipList.mockResolvedValue({ data: memberships });
-    expect(await getOrCreateCreatorOrganization(request)).toBeNull();
+  it("denies missing or mismatched current membership", async () => {
+    for (const memberships of [
+      [],
+      [{ organization: { id: "org_other" }, publicUserData: { userId: "user_a" } }],
+      [{ organization: { id: "org_a" }, publicUserData: { userId: "user_other" } }],
+      [{ organization: { id: "org_a" }, publicUserData: null }],
+    ]) {
+      clerk.getOrganizationMembershipList.mockResolvedValue({ data: memberships });
+      expect(await getOrCreateCreatorOrganization(request)).toBeNull();
+    }
   });
 
-  it.each([401, 403, 429, 500])("does not create after a lookup failure with status %s", async (status) => {
-    clerk.getOrganization.mockRejectedValue(new ClerkAPIResponseError("Private detail", { status, data: [] }));
-    await expect(getOrCreateCreatorOrganization(request)).rejects.toThrow();
-    expect(clerk.createOrganization).not.toHaveBeenCalled();
+  it("does not create after a lookup failure other than 404", async () => {
+    for (const status of [401, 403, 429, 500]) {
+      clerk.getOrganization.mockRejectedValue(new ClerkAPIResponseError("Private detail", { status, data: [] }));
+      await expect(getOrCreateCreatorOrganization(request)).rejects.toThrow();
+      expect(clerk.createOrganization).not.toHaveBeenCalled();
+    }
   });
 
   it("preserves framework control flow instead of creating during a redirect", async () => {

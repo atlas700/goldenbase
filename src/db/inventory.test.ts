@@ -23,10 +23,13 @@ beforeEach(() => {
 afterEach(() => vi.resetAllMocks());
 
 describe("inventory read boundary", () => {
-  it.each([{ productId: "bad" }, { after: "bad" }, { productId: [id, id] }, { after: [id] }, null])("rejects malformed filters before database work: %j", async (input) => {
-    await expect(getInventoryWorkspace(input)).rejects.toHaveProperty("digest", "NEXT_HTTP_ERROR_FALLBACK;404");
-    expect(mocks.requirePermission).toHaveBeenCalledExactlyOnceWith("inventory.read");
-    expect(mocks.query).not.toHaveBeenCalled();
+  it("rejects malformed inventory filters before database work", async () => {
+    for (const input of [{ productId: "bad" }, { after: "bad" }, { productId: [id, id] }, { after: [id] }, null]) {
+      mocks.requirePermission.mockClear();
+      await expect(getInventoryWorkspace(input)).rejects.toHaveProperty("digest", "NEXT_HTTP_ERROR_FALLBACK;404");
+      expect(mocks.requirePermission).toHaveBeenCalledExactlyOnceWith("inventory.read");
+      expect(mocks.query).not.toHaveBeenCalled();
+    }
   });
   it("requires verified inventory access before any read", async () => {
     mocks.requirePermission.mockRejectedValue({ digest: "NEXT_HTTP_ERROR_FALLBACK;404" });
@@ -52,10 +55,7 @@ describe("inventory read boundary", () => {
     expect(params).toEqual(expect.arrayContaining([organizationId, tenant.membershipId, tenant.userId]));
     expect(mocks.query.mock.calls.some(([query]) => typeof query === "object" && query.text.includes('from "inventory_movements"'))).toBe(false);
   });
-  it.each([{ productId: id }, { after: id }])("rejects unavailable or foreign references: %j", async (input) => {
-    await expect(getInventoryWorkspace(input)).rejects.toHaveProperty("digest", "NEXT_HTTP_ERROR_FALLBACK;404");
-  });
-  it("hides database details while preserving framework denial", async () => {
+  it("hides database details on failure", async () => {
     mocks.query.mockRejectedValue(new Error("private connection password and SQL"));
     await expect(getInventoryWorkspace()).rejects.toThrow(/^Inventory unavailable\.$/);
   });

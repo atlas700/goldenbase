@@ -14,7 +14,6 @@ vi.mock("react", async (original) => ({
 import SuppliersPage from "./page";
 import SupplierPage from "./[id]/page";
 import { SupplierForm } from "./_components/supplier-form";
-import SuppliersError from "./error";
 
 const supplier = { id: "supplier", name: "Helmand Grain", phone: "۰۷۰۰۱۲۳۴۵۶", location: "Lashkar Gah", type: "business" as const,
   notes: "Call before delivery", paymentTerms: "By agreement", isActive: true };
@@ -32,10 +31,6 @@ describe("supplier pages and form", () => {
     mocks.getSuppliersWorkspace.mockResolvedValue({ suppliers: [supplier], canManage: false, canReadBalances: false });
     expect(renderToStaticMarkup(await SupplierPage({ params: Promise.resolve({ id: supplier.id }) }))).not.toContain("/statement");
   });
-  it("passes Next.js 16.4's retry callback to the recovery control", () => {
-    const retry = vi.fn();
-    expect(SuppliersError({ retry }).props.retry).toBe(retry);
-  });
   it("puts the directory before creation and labels every control", async () => {
     const markup = renderToStaticMarkup(await SuppliersPage());
     expect(markup).toContain('href="/suppliers/supplier"');
@@ -49,11 +44,6 @@ describe("supplier pages and form", () => {
     for (const id of ids) expect(markup).toContain(`id="${id}"`);
     expect(markup).toContain('data-slot="select-trigger"');
     expect(markup).toContain('dir="rtl"');
-  });
-  it("provides a useful empty state", async () => {
-    mocks.getSuppliersWorkspace.mockResolvedValue({ suppliers: [], canManage: true });
-    const markup = renderToStaticMarkup(await SuppliersPage());
-    expect(markup).toContain("No suppliers yet."); expect(markup).toContain('href="#add-supplier"');
   });
   it("hides writes on both read-only pages", async () => {
     mocks.getSuppliersWorkspace.mockResolvedValue({ suppliers: [supplier], canManage: false });

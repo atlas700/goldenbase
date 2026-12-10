@@ -13,9 +13,11 @@ describe("safe error feedback", () => {
     expect(html).toContain("Try again");
     expect(html).not.toContain("private");
   });
-  it.each([undefined, null, "private", { digest: "private SQL" }, { digest: "9".repeat(100) }, { digest: "NEXT_REDIRECT;/private" }])("omits unavailable or unsafe references", (error) => {
-    const html = renderToStaticMarkup(<ErrorState retry={() => {}} error={error}>Stock could not load.</ErrorState>);
-    expect(html).not.toContain("Reference:");
-    expect(html).not.toContain("private");
+  it("omits unavailable or unsafe references", () => {
+    for (const error of [undefined, null, "private", { digest: "private SQL" }, { digest: "9".repeat(100) }, { digest: "NEXT_REDIRECT;/private" }]) {
+      const html = renderToStaticMarkup(<ErrorState retry={() => {}} error={error}>Stock could not load.</ErrorState>);
+      expect(html).not.toContain("Reference:");
+      expect(html).not.toContain("private");
+    }
   });
 });

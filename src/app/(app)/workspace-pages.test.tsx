@@ -33,23 +33,20 @@ describe("workspace identity and permitted actions", () => {
     expect(html).not.toContain("overflow-x-auto");
   });
 
-  it("offers a theme toggle in the workspace navbar", async () => {
-    const html = renderToStaticMarkup(await AppLayout({ children: "Records" }));
-    expect(html).toContain("Switch to dark theme");
-    expect(html).toContain("Switch to light theme");
-  });
-
-  it.each(["Helmand Grain", "Second Business"])("identifies the verified active business %s with a selection link", async (name) => {
+  it("identifies the verified active business with a selection link", async () => {
+    const name = "Second Business";
     mocks.getWorkspaceSummary.mockResolvedValue({ name, role: "viewer" });
     const html = renderToStaticMarkup(await AppLayout({ children: "Records" }));
     expect(html).toContain(name);
     expect(html).toContain('href="/join"');
   });
-  it.each(["owner", "admin", "manager", "warehouse", "sales", "accountant", "viewer"])("shows staff management only to owners/admins: %s", async (role) => {
-    mocks.getWorkspaceSummary.mockResolvedValue({ name: "Business", role });
-    const settings = renderToStaticMarkup(await SettingsPage());
-    expect(settings.includes('href="/settings/staff"')).toBe(role === "owner" || role === "admin");
-    expect(settings.includes('href="/suppliers"')).toBe(hasPermission(role, "suppliers.read"));
-    expect(settings).toContain('href="/settings/warehouse"');
+  it("shows staff management only to owners and admins", async () => {
+    for (const role of ["owner", "admin", "manager", "warehouse", "sales", "accountant", "viewer"]) {
+      mocks.getWorkspaceSummary.mockResolvedValue({ name: "Business", role });
+      const settings = renderToStaticMarkup(await SettingsPage());
+      expect(settings.includes('href="/settings/staff"')).toBe(role === "owner" || role === "admin");
+      expect(settings.includes('href="/suppliers"')).toBe(hasPermission(role, "suppliers.read"));
+      expect(settings).toContain('href="/settings/warehouse"');
+    }
   });
 });

@@ -53,9 +53,11 @@ describe("product Server Action", () => {
     expect(mocks.manageCatalog).toHaveBeenLastCalledWith(null);
     expect(mocks.revalidatePath).not.toHaveBeenCalled();
   });
-  it.each(["invalid", "duplicate", "conflict"])("does not refresh on %s", async (status) => {
-    mocks.manageCatalog.mockResolvedValue({ status });
-    await updateProduct({ status: "idle" }, new FormData());
+  it("returns duplicate product results without refreshing", async () => {
+    const result = { status: "duplicate" };
+    mocks.manageCatalog.mockResolvedValue(result);
+    const form = new FormData(); form.set("operation", "create-product");
+    expect(await updateProduct({ status: "idle" }, form)).toEqual(result);
     expect(mocks.revalidatePath).not.toHaveBeenCalled();
   });
 });

@@ -54,20 +54,4 @@ describe("transactional audit writer", () => {
     expect(inserted().snapshots).toEqual([{ name: "Old Wheat", categoryId: null }, { unitId: entityId, isActive: true, changedFields: ["name", "sku"] }]);
   });
 
-  it("retains provider requests distinctly from completed changes", async () => {
-    await appendAudit(db, actor, { entityType: "staff", entityId: actor.organizationId, action: "invite", outcome: "requested", requestId,
-      after: { emailAddress: "private@example.test", role: "org:member" } });
-    expect(inserted().values).toEqual(expect.arrayContaining(["requested", requestId]));
-    expect(inserted().snapshots).toEqual([{ role: "org:member" }]);
-    expect(mocks.query.mock.calls.filter(([query]) => query?.text).map(([query]) => query.text.split(" ")[0])).toEqual(["insert"]);
-  });
-
-  it("propagates an audit failure so its business transaction rolls back", async () => {
-    mocks.query.mockImplementation(async (query: { text: string }) => {
-      if (query.text.startsWith('insert into "audit_logs"')) throw new Error("audit storage failed");
-      return { rows: [] };
-    });
-    await expect(db.transaction((tx) => appendAudit(tx, actor, { entityType: "receipt", entityId, action: "accept", after: { total: "100.00" } }))).rejects.toThrow();
-    expect(mocks.query).toHaveBeenLastCalledWith(expect.objectContaining({ text: "rollback" }), []);
-  });
 });

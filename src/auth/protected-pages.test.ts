@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 
 const { requirePermission } = vi.hoisted(() => ({ requirePermission: vi.fn() }));
 vi.mock("gt-next/server", () => ({ getGT: async () => (text: string) => text }));
@@ -39,7 +39,7 @@ import StatementPage from "../app/(app)/suppliers/[id]/statement/page";
 
 afterEach(() => vi.resetAllMocks());
 
-describe.each([
+const protectedPages = [
   ["dashboard", DashboardPage, "organization.read"],
   ["inventory", InventoryPage, "inventory.read"],
   ["purchases", PurchasesPage, "purchases.read"],
@@ -47,16 +47,21 @@ describe.each([
   ["payments", PaymentsPage, "supplier_payments.read"],
   ["settings", SettingsPage, "organization.read"],
   ["supplier statement", () => StatementPage({ params: Promise.resolve({ id: "supplier" }) }), "supplier_balances.read"],
-])("protected %s page", (_name, Page, permission) => {
-  it("does not render when the permission guard denies access", async () => {
-    const denied = new Error("Access denied");
-    requirePermission.mockRejectedValue(denied);
-    await expect(Page()).rejects.toBe(denied);
-  });
+] as const;
 
-  it("renders only after checking its action permission", async () => {
-    requirePermission.mockResolvedValue({ userId: "user_123" });
-    expect(await Page()).toBeTruthy();
-    expect(requirePermission).toHaveBeenCalledExactlyOnceWith(permission);
-  });
+it("protected pages do not render when their permission guard denies access", async () => {
+  const denied = new Error("Access denied");
+  requirePermission.mockRejectedValue(denied);
+  for (const [name, Page] of protectedPages) {
+    await expect(Page(), name).rejects.toBe(denied);
+  }
+});
+
+it("protected pages render only after checking their own permission", async () => {
+  requirePermission.mockResolvedValue({ userId: "user_123" });
+  for (const [name, Page, permission] of protectedPages) {
+    requirePermission.mockClear();
+    expect(await Page(), name).toBeTruthy();
+    expect(requirePermission, name).toHaveBeenCalledExactlyOnceWith(permission);
+  }
 });

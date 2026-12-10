@@ -26,13 +26,16 @@ beforeEach(() => {
 });
 
 describe("supplier account read boundary", () => {
-  it.each([null, {}, { supplierId: "bad" }, { supplierId: [id] }, { supplierId: id, currency: "USD" },
-    { supplierId: id, after: id }, { supplierId: id, after: `unknown:${id}` }, { supplierId: id, after: [`receipt:${id}`] },
-    { supplierId: id, currency: ["AFN", "PKR"] }, { supplierId: id, after: `receipt:${id}:extra` },
-  ])("rejects malformed filters before database work: %j", async (input) => {
-    await expect(getSupplierAccount(input)).rejects.toHaveProperty("digest", "NEXT_HTTP_ERROR_FALLBACK;404");
-    expect(mocks.requirePermission).toHaveBeenCalledWith("supplier_balances.read");
-    expect(mocks.query).not.toHaveBeenCalled();
+  it("rejects malformed statement filters before database work", async () => {
+    for (const input of [null, {}, { supplierId: "bad" }, { supplierId: [id] }, { supplierId: id, currency: "USD" },
+      { supplierId: id, after: id }, { supplierId: id, after: `unknown:${id}` }, { supplierId: id, after: [`receipt:${id}`] },
+      { supplierId: id, currency: ["AFN", "PKR"] }, { supplierId: id, after: `receipt:${id}:extra` },
+    ]) {
+      mocks.requirePermission.mockClear();
+      await expect(getSupplierAccount(input)).rejects.toHaveProperty("digest", "NEXT_HTTP_ERROR_FALLBACK;404");
+      expect(mocks.requirePermission).toHaveBeenCalledWith("supplier_balances.read");
+      expect(mocks.query).not.toHaveBeenCalled();
+    }
   });
   it("authorizes before validating or reading financial records", async () => {
     mocks.requirePermission.mockRejectedValue({ digest: "NEXT_HTTP_ERROR_FALLBACK;404" });
@@ -46,9 +49,11 @@ describe("supplier account read boundary", () => {
     expect(mocks.query.mock.calls.flat()).not.toContain("spoof");
     expect(mocks.getActiveOrganizationMembership).toHaveBeenCalledOnce();
   });
-  it.each([null, { ...tenant, clerkOrganizationId: "foreign" }, { ...tenant, clerkOrganizationId: "clerk_a", membershipId: "revoked" }])("denies removed or switched provider membership: %j", async (membership) => {
-    mocks.getActiveOrganizationMembership.mockResolvedValue(membership);
-    await expect(getSupplierAccount({ supplierId: id })).rejects.toHaveProperty("digest", "NEXT_HTTP_ERROR_FALLBACK;404");
+  it("denies removed or switched provider membership", async () => {
+    for (const membership of [null, { ...tenant, clerkOrganizationId: "foreign" }, { ...tenant, clerkOrganizationId: "clerk_a", membershipId: "revoked" }]) {
+      mocks.getActiveOrganizationMembership.mockResolvedValue(membership);
+      await expect(getSupplierAccount({ supplierId: id })).rejects.toHaveProperty("digest", "NEXT_HTTP_ERROR_FALLBACK;404");
+    }
   });
   it("sanitizes unexpected read failures", async () => {
     mocks.query.mockRejectedValue(new Error("private SQL and credentials"));

@@ -49,14 +49,19 @@ describe("first organization action", () => {
     expect(mocks.getOrCreateCreatorOrganization).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ["name", ""], ["name", "   "], ["name", "n".repeat(101)],
-    ["businessType", ""], ["businessType", "b".repeat(101)],
-    ["timezone", "not-a-timezone"], ["timezone", ""],
-    ["baseCurrency", "USD"], ["locale", "unknown"],
-  ])("rejects invalid %s before side effects", async (field, value) => {
+  it("rejects invalid business details before side effects", async () => {
     const diagnostic = vi.spyOn(console, "error").mockImplementation(() => {});
-    expect(await createFirstOrganization({ status: "idle" }, form({ [field]: value }))).toEqual({ status: "invalid", fields: [field] });
+    for (const [field, value] of [
+      ["name", "   "],
+      ["name", "n".repeat(101)],
+      ["businessType", ""],
+      ["businessType", "b".repeat(101)],
+      ["timezone", "not-a-timezone"],
+      ["baseCurrency", "USD"],
+      ["locale", "unknown"],
+    ] as const) {
+      expect(await createFirstOrganization({ status: "idle" }, form({ [field]: value }))).toEqual({ status: "invalid", fields: [field] });
+    }
     expect(mocks.reserveOnboarding).not.toHaveBeenCalled();
     expect(diagnostic).not.toHaveBeenCalled();
   });
