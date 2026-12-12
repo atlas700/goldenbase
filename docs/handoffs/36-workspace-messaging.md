@@ -44,8 +44,24 @@ No must-fix findings remained.
 - Production deployment, a real operator support request, and escalation
   remain outside local verification.
 
+## Support escalation rehearsal on 10 December 2026 Kabul
+
+One automated runner used three separate Chrome sessions with development
+accounts and a disposable local database. A viewer reported a missing receipt
+in Pashto. The facilitator opened the support inbox, paused receiving, checked
+the purchase history and sent the incident reference to the founder role by
+direct message. The founder role confirmed zero receipts and zero stock before
+authorizing one entry. The viewer checked the receipt and inventory and
+confirmed recovery in the original conversation before the facilitator closed it.
+
+The browser scenario and two messaging integration tests passed. PostgreSQL
+confirmed one receipt and seven messages across two conversations. Participants
+used Refresh and ordinary messages. Automated timing is excluded from pilot
+metrics.
+
 ## Next
 
-Run the in-app support and escalation rehearsal with the operator. The
-[Task 35 production and real-business gates](35-pilot-rehearsal.md#remaining-readiness)
+Confirm the monitored channel, first contact, hours and fallback with the
+founder. Record a dated operator request, facilitator escalation, founder
+decision and operator confirmation privately. The [Task 35 release gates](35-pilot-rehearsal.md#remaining-readiness)
 remain open.

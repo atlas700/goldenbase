@@ -61,14 +61,16 @@ On 8 December 2026 Kabul, the founder deferred paid production. Task 35's
 free-plan scope is complete with the local and hosted synthetic rehearsals
 above. Staging remains available for synthetic records.
 
-One facilitator operated and observed the synthetic rehearsal. The private
-support channel and its coverage, Pashto terminology review, and outgoing-stock
-trial with a Helmand operator remain open. Production recovery, scheduling,
-elapsed retention, B2 cap changes, and real-business consent and use still
-require evidence. The scheduled staging backup on
-[7 December](https://github.com/atlas700/goldenbase/actions/runs/47939740657)
-started more than nine hours before the 8 December run above. Proving the
-one-hour production recovery-point target still requires a scheduler trial.
+The founder [approved the Pashto glossary](../adr/0011-validate-purchase-receipt-terminology.md#amendment--pashto-wording-approval-8-december-2026)
+on 8 December. The [three-role support rehearsal](36-workspace-messaging.md#support-escalation-rehearsal-on-10-december-2026-kabul)
+and [outgoing-stock exercise](#outgoing-stock-rehearsal-on-10-december-2026-kabul)
+passed with synthetic records. The next operator checks are a real support
+request during confirmed coverage and an unaided stock reconciliation at
+successive cutoffs. Keep both records private.
+
+The [12 December recovery drill](#staging-recovery-on-12-december-2026-kabul)
+passed. Backup intervals exceeded one hour. Production scheduling, retention,
+recovery, spending controls, pilot sign-in and business consent remain open.
 
 When the founder resumes production work, confirm costs and enforceable
 spending controls before provisioning. Paid purchases and business invitations
@@ -151,3 +153,71 @@ After production acceptance, confirm consent and obtain invitation approval.
 Use the [rehearsal runbook](../pilot-rehearsal.md) for onboarding and weekly
 review. Pilot success requires one business to record all purchases and receipts
 for four weeks and verify stock and supplier balances.
+
+### Outgoing-stock rehearsal on 10 December 2026 Kabul
+
+A local integration rehearsal used one synthetic product and warehouse in a
+disposable loopback PostgreSQL database. GoldenBase posted the receipts and the
+owner-approved loss adjustment and returned the app balances below. The fixture
+supplied the dispatch entries and counts. All quantities are in kg. Variance
+is fixture count minus expected stock.
+
+| Cutoff | App balance | Cumulative dispatch | Expected stock | Fixture count | Variance |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Opening after 4 kg receipt | 4.000 | 0.000 | 4.000 | 4.000 | 0.000 |
+| First dispatch | 4.000 | 1.000 | 3.000 | 3.000 | 0.000 |
+| No movement | 4.000 | 1.000 | 3.000 | 3.000 | 0.000 |
+| Later 2 kg receipt | 6.000 | 1.000 | 5.000 | 5.000 | 0.000 |
+| Second dispatch and separate loss | 6.000 | 1.500 | 4.500 | 4.250 | -0.250 |
+| Approved 0.250 kg loss adjustment | 5.750 | 1.500 | 4.250 | 4.250 | 0.000 |
+| Replay of the same adjustment request | 5.750 | 1.500 | 4.250 | 4.250 | 0.000 |
+| First dispatch deliberately entered twice | 5.750 | 2.500 | 3.250 | 4.250 | 1.000 |
+| Duplicate tally entry removed | 5.750 | 1.500 | 4.250 | 4.250 | 0.000 |
+
+Only the separate loss was posted as an adjustment. The tally retained both
+genuine dispatches through receipt, correction and replay. The app ledger
+contained two receipts and one adjustment after replay. The repeated dispatch
+reference explained the 1 kg variance, and removing the duplicate from the
+tally reconciled stock without an app mutation. The targeted rehearsal and all
+66 existing receipt, inventory and adjustment integration tests passed locally.
+
+The founder reported that a real operator trial took place. The available
+private notes describe an approximate opening match and a full dispatch. The
+exact opening app balance and physical count, measured cumulative dispatch
+weights, and actual app balances and physical counts at successive cutoffs
+are still missing. The private record also needs the operator's unaided repeat
+and founder approval to rely on the procedure with live stock. The real-stock
+release gate remains open. [ADR 0008](../adr/0008-dispatch-stock-timing.md)
+requires reliable physical-handoff records before Task 24 can reduce stock at
+dispatch.
+
+## Staging recovery on 12 December 2026 Kabul
+
+Before the new backup completed, the freshness monitor read DOWN and the expired
+marker returned HTTP 401. The [last scheduled backup](https://github.com/atlas700/goldenbase/actions/runs/48866100127)
+had a recovery point of 11 December 20:11 UTC. The hosted health endpoint
+returned HTTP 200 with `no-store`. The home and sign-in pages loaded, and
+signed-out visits to the dashboard and messages reached sign-in.
+
+The [manual recovery run](https://github.com/atlas700/goldenbase/actions/runs/48961528558)
+on `f05340b` created a fresh encrypted backup and restored it into disposable
+PostgreSQL. It verified 19 migrations, 22 table comparisons and restricted
+runtime grants. All three browser scenarios passed against the restored copy,
+covering Pashto, support messaging, and receipt replay through supplier payment.
+At 10:11 UTC the monitor read UP and its new marker returned HTTP 200 with
+`ok` and `no-store`. This check describes that point in time.
+
+The staging archive inventory then held 29 dumps spanning roughly 27 days.
+The oldest and newest downloads matched their stored SHA256 digests and
+reported AES256 encryption. Of 28 consecutive upload intervals, 20 exceeded
+one hour. The longest was about 450 hours. The existing schedule cannot
+establish the required recovery point. Production acceptance needs a scheduler
+trial, 30 days of retention evidence, and a timed recovery to usable hosted
+service within four business hours.
+
+Reviewed both handoffs against the support log, stock calculations, workflow
+results and [hosting decision](../adr/0018-managed-pilot-hosting.md). Corrected
+the outdated Pashto review status. No further documentation findings remained.
+All 17 local backup and recovery tests
+passed. The production dependency audit reported one moderate Next.js advisory
+and no high or critical findings. The changes cover the two handoffs only.
